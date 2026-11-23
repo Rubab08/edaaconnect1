@@ -29,7 +29,7 @@ export default function OnboardingScreen({ navigation }) {
 			<StatusBar barStyle={theme.statusBarStyle} backgroundColor="#1e2343" />
 			<View style={{ flex: 1, paddingHorizontal: 16, paddingTop: 8 }}>
 				<View style={{ height: 42, flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end' }}>
-					<Text style={{ position: 'absolute', left: 0, right: 0, textAlign: 'center', color: theme.onboardingTitle, fontSize: 20, fontWeight: '700' }}>{text.title}</Text>
+					<Text style={{ position: 'absolute', left: 0, right: 0, textAlign: 'center', color: theme.onboardingTitle, fontSize: theme.fonts.sizes.large, fontWeight: theme.fonts.weights.bold }}>{text.title}</Text>
 					<Pressable
 						accessibilityRole="button"
 						accessibilityLabel={language === 'en' ? 'Change language' : 'تغيير اللغة'}
@@ -37,7 +37,7 @@ export default function OnboardingScreen({ navigation }) {
 						style={{ flexDirection: 'row', alignItems: 'center', gap: 8, zIndex: 1 }}
 					>
 						<Ionicons name="language-outline" size={20} color={theme.languageText} />
-						<Text style={{ color: theme.languageText, fontSize: 16, fontWeight: '500' }}>{text.language}</Text>
+						<Text style={{ color: theme.languageText, fontSize: theme.fonts.sizes.large, fontWeight: theme.fonts.weights.medium }}>{text.language}</Text>
 					</Pressable>
 				</View>
 
@@ -56,19 +56,19 @@ export default function OnboardingScreen({ navigation }) {
 						onPress={() => navigation.navigate('Login')}
 						style={{ height: 48, borderRadius: 9, backgroundColor: theme.loginButton, alignItems: 'center', justifyContent: 'center', marginBottom: 32 }}
 					>
-						<Text style={{ color: theme.loginButtonText, fontSize: 19, fontWeight: '500' }}>{text.login}</Text>
+						<Text style={{ color: theme.loginButtonText, fontSize: theme.fonts.sizes.large, fontWeight: theme.fonts.weights.medium }}>{text.login}</Text>
 					</Pressable>
 					<Pressable
 						accessibilityRole="button"
 						onPress={() => navigation.navigate('Register')}
 						style={{ height: 48, borderRadius: 9, backgroundColor: theme.registerButton, alignItems: 'center', justifyContent: 'center' }}
 					>
-						<Text style={{ color: theme.registerButtonText, fontSize: 18, fontWeight: '500', textAlign: 'center' }}>{text.createAccount}</Text>
+						<Text style={{ color: theme.registerButtonText, fontSize: theme.fonts.sizes.large, fontWeight: theme.fonts.weights.medium, textAlign: 'center' }}>{text.createAccount}</Text>
 					</Pressable>
 				</View>
 
 				<View style={{ borderTopWidth: 0.5, borderTopColor: theme.footerBorder, paddingTop: 7, paddingBottom: 4, marginHorizontal: 10 }}>
-					<Text style={{ color: theme.copyrightText, textAlign: 'center', fontSize: 14, lineHeight: 22 }}>{text.copyright}</Text>
+					<Text style={{ color: theme.copyrightText, textAlign: 'center', fontSize: theme.fonts.sizes.medium, lineHeight: 22 }}>{text.copyright}</Text>
 				</View>
 			</View>
 		{/*<ThemeToggle />*/}

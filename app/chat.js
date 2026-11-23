@@ -95,15 +95,15 @@ export default function ChatScreen({ navigation }) {
         borderColor={theme.border}
       >
         {!isMe && (
-          <Text fontSize="$xs" color={theme.accent} fontWeight="$semibold" mb="$1">
+          <Text fontSize={theme.fonts.sizes.tiny} color={theme.accent} fontWeight={theme.fonts.weights.semibold} mb="$1">
             {item.sender}
           </Text>
         )}
-        <Text color={isMe ? theme.messageMineText : theme.messageOtherText} fontSize="$md" lineHeight="$xl">
+        <Text color={isMe ? theme.messageMineText : theme.messageOtherText} fontSize={theme.fonts.sizes.medium} lineHeight="$xl">
           {item.text}
         </Text>
         <Text
-          fontSize="$2xs"
+          fontSize={theme.fonts.sizes.tiny}
           color={isMe ? '#E7DDFE' : theme.muted}
           mt="$2"
           alignSelf="flex-end"
@@ -143,10 +143,10 @@ export default function ChatScreen({ navigation }) {
               <Ionicons name="chatbubbles" size={22} color={theme.accent} />
             </Box>
             <VStack flex={1} space="xs">
-              <Heading size="lg" color={theme.text}>
+              <Heading fontSize={theme.fonts.sizes.large} color={theme.text}>
                 Messages
               </Heading>
-              <Text fontSize="$sm" color={theme.muted}>
+              <Text fontSize={theme.fonts.sizes.small} color={theme.muted}>
                 Signed in as {myId || 'Guest'}
               </Text>
             </VStack>
@@ -156,13 +156,13 @@ export default function ChatScreen({ navigation }) {
               borderRadius="$full"
               bg={isConnected ? '#22C55E' : '#F59E0B'}
             />
-            <Text fontSize="$xs" color={theme.muted}>
+            <Text fontSize={theme.fonts.sizes.tiny} color={theme.muted}>
               {isConnected ? 'Online' : 'Connecting'}
             </Text>
           </HStack>
 
           <VStack space="xs">
-            <Text fontSize="$xs" color={theme.muted} fontWeight="$semibold">
+            <Text fontSize={theme.fonts.sizes.tiny} color={theme.muted} fontWeight={theme.fonts.weights.semibold}>
               SEND TO
             </Text>
             <Input
@@ -211,10 +211,10 @@ export default function ChatScreen({ navigation }) {
                   <Ionicons name="chatbubble-ellipses-outline" size={32} color={theme.accent} />
                 </Box>
                 <VStack alignItems="center" space="xs">
-                  <Heading size="md" color={theme.text}>
+                  <Heading fontSize={theme.fonts.sizes.large} color={theme.text}>
                     Start your conversation
                   </Heading>
-                  <Text color={theme.muted} textAlign="center">
+                  <Text color={theme.muted} fontSize={theme.fonts.sizes.medium} textAlign="center">
                     Enter a recipient ID above, then send your first message.
                   </Text>
                 </VStack>
@@ -263,7 +263,7 @@ export default function ChatScreen({ navigation }) {
             onPress={sendMessage}
             accessibilityLabel="Send message"
           >
-            <ButtonText>Send</ButtonText>
+            <ButtonText fontSize={theme.fonts.sizes.medium} fontWeight={theme.fonts.weights.semibold}>Send</ButtonText>
           </Button>
         </HStack>
       </KeyboardAvoidingView>

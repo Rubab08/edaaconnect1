@@ -284,15 +284,15 @@ import { useAppTheme } from '../components/theme/ThemeManager';
    },
    eyebrow: {
      color: theme.accent,
-     fontSize: 12,
-     fontWeight: '800',
+     fontSize: theme.fonts.sizes.small,
+     fontWeight: theme.fonts.weights.bold,
      letterSpacing: 2,
      marginBottom: 8,
    },
    title: {
      color: theme.text,
-     fontSize: 28,
-     fontWeight: '800',
+     fontSize: theme.fonts.sizes.large,
+     fontWeight: theme.fonts.weights.bold,
      marginBottom: 16,
    },
 
@@ -317,8 +317,8 @@ import { useAppTheme } from '../components/theme/ThemeManager';
   },
   profilePicText: {
     color: theme.accent,
-    fontSize: 24,
-    fontWeight: 'bold',
+    fontSize: theme.fonts.sizes.large,
+    fontWeight: theme.fonts.weights.bold,
   },
 
 apiButtonsContainer: {
@@ -346,7 +346,7 @@ apiButtonsContainer: {
   },
   responseText: {
     color: theme.text,
-    fontSize: 14,
+    fontSize: theme.fonts.sizes.medium,
     fontFamily: Platform.OS === 'ios' ? 'Courier' : 'monospace',
   },
    notificationsBtn: {
@@ -361,8 +361,8 @@ apiButtonsContainer: {
    },
    btnText: {
      color: theme.text,
-     fontSize: 16,
-     fontWeight: '700',
+     fontSize: theme.fonts.sizes.medium,
+     fontWeight: theme.fonts.weights.bold,
    },
    carouselFrame: {
      width: '100%',
@@ -396,7 +396,7 @@ apiButtonsContainer: {
    },
    imageTitle: {
      color: theme.text,
-     fontSize: 18,
-     fontWeight: '700',
+     fontSize: theme.fonts.sizes.large,
+     fontWeight: theme.fonts.weights.bold,
    },
  });

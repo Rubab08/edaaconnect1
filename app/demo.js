@@ -41,7 +41,7 @@ const Demo = () => {
             <View style={{ width: 1, height: 30, backgroundColor: theme.surfaceAlt, marginRight: 10 }} />
             <Ionicons name="menu" size={24} color={theme.text} />
           </View>
-          <Text style={{ color: theme.text, fontSize: 17, fontWeight: '600' }}>Portfolio Performance</Text>
+          <Text style={{ color: theme.text, fontSize: theme.fonts.sizes.large, fontWeight: theme.fonts.weights.semibold }}>Portfolio Performance</Text>
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>
             <Ionicons name="search" size={24} color={theme.text} style={{ marginRight: 14 }} />
             <Ionicons name="notifications-outline" size={24} color={theme.text} />
@@ -71,7 +71,7 @@ const Demo = () => {
               <VictoryAxis 
                 style={{ 
                   axis: { stroke: theme.border }, 
-                  tickLabels: { fill: theme.muted, fontSize: 12, padding: 10 } 
+                  tickLabels: { fill: theme.muted, fontSize: theme.fonts.sizes.small, padding: 10 }
                 }} 
               />
               
@@ -81,7 +81,7 @@ const Demo = () => {
                 tickFormat={(t) => `$${t / 1000}k`}
                 style={{ 
                   axis: { stroke: theme.border }, 
-                  tickLabels: { fill: theme.muted, fontSize: 12, padding: 10 },
+                  tickLabels: { fill: theme.muted, fontSize: theme.fonts.sizes.small, padding: 10 },
                   grid: { stroke: "rgba(255, 255, 255, 0.07)" }
                 }} 
               />
@@ -119,23 +119,23 @@ const Demo = () => {
       <View style={{ position: 'absolute', bottom: 0, width: '100%', backgroundColor: theme.navBackground, flexDirection: 'row', justifyContent: 'space-around', paddingVertical: 15, paddingBottom: 25, borderTopWidth: 1, borderTopColor: theme.border }}>
         <TouchableOpacity style={{ alignItems: 'center' }}>
           <Ionicons name="folder-outline" size={20} color={theme.muted} />
-          <Text style={{ color: theme.muted, fontSize: 10, marginTop: 4 }}>Portfolio</Text>
+          <Text style={{ color: theme.muted, fontSize: theme.fonts.sizes.tiny, marginTop: 4 }}>Portfolio</Text>
         </TouchableOpacity>
         <TouchableOpacity style={{ alignItems: 'center' }}>
           <Ionicons name="document-text-outline" size={20} color={theme.muted} />
-          <Text style={{ color: theme.muted, fontSize: 10, marginTop: 4 }}>A/c Stmt</Text>
+          <Text style={{ color: theme.muted, fontSize: theme.fonts.sizes.tiny, marginTop: 4 }}>A/c Stmt</Text>
         </TouchableOpacity>
         <TouchableOpacity style={{ alignItems: 'center' }}>
           <Ionicons name="stats-chart-outline" size={20} color={theme.muted} />
-          <Text style={{ color: theme.muted, fontSize: 10, marginTop: 4 }}>Market</Text>
+          <Text style={{ color: theme.muted, fontSize: theme.fonts.sizes.tiny, marginTop: 4 }}>Market</Text>
         </TouchableOpacity>
         <TouchableOpacity style={{ alignItems: 'center' }}>
           <Ionicons name="receipt-outline" size={20} color={theme.muted} />
-          <Text style={{ color: theme.muted, fontSize: 10, marginTop: 4 }}>Order List</Text>
+          <Text style={{ color: theme.muted, fontSize: theme.fonts.sizes.tiny, marginTop: 4 }}>Order List</Text>
         </TouchableOpacity>
         <TouchableOpacity style={{ alignItems: 'center' }}>
           <Ionicons name="wallet-outline" size={20} color={theme.muted} />
-          <Text style={{ color: theme.muted, fontSize: 10, marginTop: 4 }}>Wallet</Text>
+          <Text style={{ color: theme.muted, fontSize: theme.fonts.sizes.tiny, marginTop: 4 }}>Wallet</Text>
         </TouchableOpacity>
       </View>
     {/*<ThemeToggle />*/}

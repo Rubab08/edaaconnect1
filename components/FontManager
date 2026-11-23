@@ -1,0 +1,16 @@
+// font sizes
+export const FontManager = {
+  sizes: {
+    tiny: 11,
+    small: 12,
+    medium: 13,
+    large: 16,
+  },
+
+  // Font weights
+  weights: {
+    regular: '400',
+    medium: '500',
+    bold: '700',
+  },
+};

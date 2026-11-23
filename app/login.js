@@ -42,8 +42,8 @@ function BackgroundPattern({ theme }) {
                 style={{
                   color: theme.text,
                   opacity: 0.15,
-                  fontSize: 24,
-                  fontWeight: '800',
+                  fontSize: theme.fonts.sizes.large,
+                  fontWeight: theme.fonts.weights.bold,
                   transform: [{ rotate: '15deg' }],
                 }}
               >
@@ -251,8 +251,8 @@ export default function LoginScreen({ navigation }) {
                 right: 0,
                 textAlign: 'center',
                 color: theme.text,
-                fontSize: 18,
-                fontWeight: '700',
+                fontSize: theme.fonts.sizes.large,
+                fontWeight: theme.fonts.weights.bold,
               }}
             >
               {text.title}
@@ -268,7 +268,7 @@ export default function LoginScreen({ navigation }) {
                   size={20}
                   color={theme.text}
                 />
-                <Text style={{ color: theme.text, fontSize: 15, fontWeight: '500' }}>
+                <Text style={{ color: theme.text, fontSize: theme.fonts.sizes.medium, fontWeight: theme.fonts.weights.medium }}>
                   {text.language}
                 </Text>
               </Pressable>
@@ -297,7 +297,7 @@ export default function LoginScreen({ navigation }) {
             <Text
               style={{
                 color: theme.text,
-                fontSize: 15,
+                fontSize: theme.fonts.sizes.medium,
                 marginBottom: 8,
                 textAlign: isRtl ? 'right' : 'left',
               }}
@@ -320,7 +320,7 @@ export default function LoginScreen({ navigation }) {
                   borderColor: theme.border,
                   paddingHorizontal: 16,
                   color: theme.text,
-                  fontSize: 15,
+                  fontSize: theme.fonts.sizes.medium,
                   marginBottom: 20,
                 },
                 isRtl && { textAlign: 'right' },
@@ -331,7 +331,7 @@ export default function LoginScreen({ navigation }) {
             <Text
               style={{
                 color: theme.text,
-                fontSize: 15,
+                fontSize: theme.fonts.sizes.medium,
                 marginBottom: 8,
                 textAlign: isRtl ? 'right' : 'left',
               }}
@@ -357,7 +357,7 @@ export default function LoginScreen({ navigation }) {
                 placeholderTextColor={theme.placeholder}
                 secureTextEntry={!showPassword}
                 style={[
-                  { flex: 1, height: '100%', color: theme.text, fontSize: 15 },
+                  { flex: 1, height: '100%', color: theme.text, fontSize: theme.fonts.sizes.medium },
                   isRtl && { textAlign: 'right' },
                 ]}
               />
@@ -412,13 +412,13 @@ export default function LoginScreen({ navigation }) {
                     ]}
                   />
                 </View>
-                <Text style={{ color: theme.text, fontSize: 15 }}>
+                <Text style={{ color: theme.text, fontSize: theme.fonts.sizes.medium }}>
                   {text.keepSignedIn}
                 </Text>
               </Pressable>
 
               <Pressable onPress={() => Alert.alert(text.forgotPassword)}>
-                <Text style={{ color: theme.text, fontSize: 15 }}>
+                <Text style={{ color: theme.text, fontSize: theme.fonts.sizes.medium }}>
                   {text.forgotPassword}
                 </Text>
               </Pressable>
@@ -436,13 +436,13 @@ export default function LoginScreen({ navigation }) {
                 marginTop: 32,
               }}
             >
-              <Text style={{ color: theme.text, fontSize: 18, fontWeight: '600' }}>{text.login}</Text>
+              <Text style={{ color: theme.text, fontSize: theme.fonts.sizes.large, fontWeight: theme.fonts.weights.semibold }}>{text.login}</Text>
             </Pressable>
 
             {/* OR Divider */}
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 15, marginTop: 40, marginBottom: 20 }}>
               <View style={{ height: 1, flex: 1, backgroundColor: theme.surfaceAlt }} />
-              <Text style={{ color: theme.text, fontSize: 16 }}>{text.or}</Text>
+              <Text style={{ color: theme.text, fontSize: theme.fonts.sizes.large }}>{text.or}</Text>
               <View style={{ height: 1, flex: 1, backgroundColor: theme.surfaceAlt }} />
             </View>
 
@@ -478,7 +478,7 @@ export default function LoginScreen({ navigation }) {
                 <Text
                   style={{
                     color: theme.text,
-                    fontSize: 15,
+                    fontSize: theme.fonts.sizes.medium,
                     marginTop: 10,
                     textAlign: 'center',
                   }}
@@ -509,7 +509,7 @@ export default function LoginScreen({ navigation }) {
                 <Text
                   style={{
                     color: theme.text,
-                    fontSize: 15,
+                    fontSize: theme.fonts.sizes.medium,
                     marginTop: 10,
                     textAlign: 'center',
                   }}
@@ -521,14 +521,14 @@ export default function LoginScreen({ navigation }) {
 
             {/* Register Link */}
             <View style={{ flexDirection: isRtl ? 'row-reverse' : 'row', justifyContent: 'center', marginTop: 45 }}>
-              <Text style={{ color: theme.text, fontSize: 15 }}>
+              <Text style={{ color: theme.text, fontSize: theme.fonts.sizes.medium }}>
                 {text.createAccount}{' '}
               </Text>
               <Pressable onPress={() => navigation.navigate('Register')}>
                 <Text
                   style={{
                     color: theme.text,
-                    fontSize: 15,
+                    fontSize: theme.fonts.sizes.medium,
                     textDecorationLine: 'underline',
                   }}
                 >
@@ -549,7 +549,7 @@ export default function LoginScreen({ navigation }) {
               alignItems: 'center',
             }}
           >
-            <Text style={{ color: theme.text, fontSize: 13, textAlign: 'center' }}>
+            <Text style={{ color: theme.text, fontSize: theme.fonts.sizes.medium, textAlign: 'center' }}>
               {text.copyright}
             </Text>
           </View>

@@ -149,13 +149,13 @@ export default function TestScreen() {
 const createStyles = (theme) => StyleSheet.create({
   container: { flex: 1, padding: 20, backgroundColor: theme.background, marginTop: 40 },
   formSection: { marginBottom: 30, paddingBottom: 20, borderBottomWidth: 1, borderBottomColor: theme.border },
-  header: { fontSize: 22, fontWeight: 'bold', marginBottom: 15, color: theme.text },
-  subHeader: { fontSize: 18, fontWeight: 'bold', marginTop: 20, marginBottom: 10, color: theme.text },
+  header: { fontSize: theme.fonts.sizes.large, fontWeight: theme.fonts.weights.bold, marginBottom: 15, color: theme.text },
+  subHeader: { fontSize: theme.fonts.sizes.large, fontWeight: theme.fonts.weights.bold, marginTop: 20, marginBottom: 10, color: theme.text },
   input: { backgroundColor: theme.surface, padding: 15, borderRadius: 8, marginBottom: 10, borderWidth: 1, borderColor: theme.border },
   button: { backgroundColor: theme.accent, padding: 15, borderRadius: 8, alignItems: 'center', marginTop: 5 },
   refreshButton: { backgroundColor: theme.accent, padding: 15, borderRadius: 8, alignItems: 'center', marginVertical: 10 },
-  buttonText: { color: theme.text, fontWeight: 'bold', fontSize: 16 },
+  buttonText: { color: theme.text, fontWeight: theme.fonts.weights.bold, fontSize: theme.fonts.sizes.large },
   card: { backgroundColor: theme.surface, padding: 15, borderRadius: 8, marginBottom: 10, borderWidth: 1, borderColor: theme.border },
-  text: { fontSize: 16 },
+  text: { fontSize: theme.fonts.sizes.large },
   emptyText: { color: theme.accent, fontStyle: 'italic' }
 });

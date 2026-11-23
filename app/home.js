@@ -74,8 +74,8 @@ const createStyles = (theme) => StyleSheet.create({
   },
   headerTitle: {
     color: theme.text,
-    fontSize: 20,
-    fontWeight: '700',
+    fontSize: theme.fonts.sizes.large,
+    fontWeight: theme.fonts.weights.bold,
   },
   container: {
     flex: 1,
@@ -85,21 +85,21 @@ const createStyles = (theme) => StyleSheet.create({
   },
   eyebrow: {
     color: theme.muted,
-    fontSize: 14,
-    fontWeight: '700',
+    fontSize: theme.fonts.sizes.medium,
+    fontWeight: theme.fonts.weights.bold,
     letterSpacing: 1,
     textTransform: 'uppercase',
     marginBottom: 8,
   },
   title: {
     color: theme.text,
-    fontSize: 36,
-    fontWeight: '800',
+    fontSize: theme.fonts.sizes.large,
+    fontWeight: theme.fonts.weights.bold,
     marginBottom: 8,
   },
   subtitle: {
     color: theme.muted,
-    fontSize: 16,
+    fontSize: theme.fonts.sizes.medium,
     lineHeight: 22,
     marginBottom: 24,
   },
@@ -113,13 +113,13 @@ const createStyles = (theme) => StyleSheet.create({
   },
   cardTitle: {
     color: theme.text,
-    fontSize: 20,
-    fontWeight: '700',
+    fontSize: theme.fonts.sizes.large,
+    fontWeight: theme.fonts.weights.bold,
     marginBottom: 8,
   },
   cardText: {
     color: theme.muted,
-    fontSize: 15,
+    fontSize: theme.fonts.sizes.medium,
     lineHeight: 22,
   },
   button: {
@@ -131,7 +131,7 @@ const createStyles = (theme) => StyleSheet.create({
   },
   buttonText: {
     color: theme.text,
-    fontSize: 17,
-    fontWeight: '700',
+    fontSize: theme.fonts.sizes.medium,
+    fontWeight: theme.fonts.weights.bold,
   },
 });

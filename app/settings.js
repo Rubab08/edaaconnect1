@@ -36,10 +36,11 @@ export default function SettingsScreen() {
       ]}
     >
       <Text
-        style={[
-          styles.settingText,
-          { color: theme.text },
-        ]}
+        style={{
+          color: theme.text,
+          fontSize: theme.fonts.sizes.medium,
+          fontWeight: theme.fonts.weights.semibold,
+        }}
       >
         {item.title}
       </Text>
@@ -65,10 +66,11 @@ export default function SettingsScreen() {
         <View style={styles.header}>
 
           <Text
-            style={[
-              styles.message,
-              { color: theme.text },
-            ]}
+            style={{
+              color: theme.text,
+              fontSize: theme.fonts.sizes.large,
+              fontWeight: theme.fonts.weights.bold,
+            }}
           >
             Settings
           </Text>
@@ -123,11 +125,6 @@ const styles = StyleSheet.create({
     marginBottom: 30,
   },
 
-  message: {
-    fontSize: 28,
-    fontWeight: '800',
-  },
-
   themeButton: {
     width: 45,
     height: 45,
@@ -142,10 +139,4 @@ const styles = StyleSheet.create({
     marginBottom: 12,
     borderRadius: 10,
   },
-
-  settingText: {
-    fontSize: 18,
-    fontWeight: '600',
-  },
-
 });

@@ -1,4 +1,6 @@
 
+import {FontManager} from './FontManager';
+
 export const DarkMode = {
   // General app colors
   background: '#0f143a',
@@ -29,4 +31,6 @@ export const DarkMode = {
   copyrightText: '#ffffff',
 
   statusBarStyle: 'light-content',
+
+  fonts:FontManager
 };
