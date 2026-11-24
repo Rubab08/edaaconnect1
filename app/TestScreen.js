@@ -5,9 +5,11 @@ import { View, Text, TextInput, TouchableOpacity, FlatList, StyleSheet, Alert, S
 import { getRequest } from '../components/mainURL.js';
 import { postRequest } from '../components/mainURL.js';
 import { GET_USERS, SAVE_USER, GET_DEPARTMENT, SAVE_DEPARTMENT } from '../components/EndPoints.js';
+import { useTranslation } from '../components/providers/LanguageContext';
 
 export default function TestScreen() {
   const { theme } = useAppTheme();
+  const { t } = useTranslation();
   const styles = createStyles(theme);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -50,37 +52,37 @@ export default function TestScreen() {
   //  POST for User
   const handleSaveUser = async () => {
     if (!name || !email) {
-      Alert.alert('Error', 'Please enter both Name and Email');
+      Alert.alert(t('testError'), t('testEnterNameAndEmail'));
       return;
     }
     try {
       const response = await postRequest(SAVE_USER, { name, email });
       if (response.status === 201 || response.status === 200) {
-        Alert.alert('Success', 'User saved to database!');
+        Alert.alert(t('testSuccess'), t('testUserSaved'));
         setName('');
         setEmail('');
         loadScreenData(); // Refresh lists
       }
     } catch (error) {
-      Alert.alert('Error', 'Could not save user');
+      Alert.alert(t('testError'), t('testCouldNotSaveUser'));
     }
   };
 
   // POST for Department
   const handleSaveDepartment = async () => {
     if (!departmentName) {
-      Alert.alert('Error', 'Please enter Department Name');
+      Alert.alert(t('testError'), t('testEnterDepartmentName'));
       return;
     }
     try {
       const response = await postRequest(SAVE_DEPARTMENT, { departmentName });
       if (response.status === 201 || response.status === 200) {
-        Alert.alert('Success', 'Department saved to database!');
+        Alert.alert(t('testSuccess'), t('testDepartmentSaved'));
         setdepartmentName('');
         loadScreenData(); // Refresh
       }
     } catch (error) {
-      Alert.alert('Error', 'Could not save department');
+      Alert.alert(t('testError'), t('testCouldNotSaveDepartment'));
     }
   };
 
@@ -90,55 +92,55 @@ export default function TestScreen() {
       
       {/* 1. USER ENTRY  */}
       <View style={styles.formSection}>
-        <Text style={styles.header}>Add New User</Text>
-        <TextInput style={[styles.input, { color: theme.inputText, backgroundColor: theme.inputBackground, borderColor: theme.inputBorder }]} placeholderTextColor={theme.placeholder} placeholder="Name" value={name} onChangeText={setName} />
-        <TextInput style={[styles.input, { color: theme.inputText, backgroundColor: theme.inputBackground, borderColor: theme.inputBorder }]} placeholderTextColor={theme.placeholder} placeholder="Email" value={email} onChangeText={setEmail} keyboardType="email-address" />
+        <Text style={styles.header}>{t('testAddNewUser')}</Text>
+        <TextInput style={[styles.input, { color: theme.inputText, backgroundColor: theme.inputBackground, borderColor: theme.inputBorder }]} placeholderTextColor={theme.placeholder} placeholder={t('testName')} value={name} onChangeText={setName} />
+        <TextInput style={[styles.input, { color: theme.inputText, backgroundColor: theme.inputBackground, borderColor: theme.inputBorder }]} placeholderTextColor={theme.placeholder} placeholder={t('testEmail')} value={email} onChangeText={setEmail} keyboardType="email-address" />
         <TouchableOpacity style={styles.button} onPress={handleSaveUser}>
-          <Text style={styles.buttonText}>Save User</Text>
+          <Text style={styles.buttonText}>{t('testSaveUser')}</Text>
         </TouchableOpacity>
       </View>
 
       {/* 2. DEPARTMENT ENTRY */}
       <View style={styles.formSection}>
-        <Text style={styles.header}>Add New Department</Text>
-        <TextInput style={[styles.input, { color: theme.inputText, backgroundColor: theme.inputBackground, borderColor: theme.inputBorder }]} placeholderTextColor={theme.placeholder} placeholder="Department Name (e.g., IT)" value={departmentName} onChangeText={setdepartmentName} />
+        <Text style={styles.header}>{t('testAddNewDepartment')}</Text>
+        <TextInput style={[styles.input, { color: theme.inputText, backgroundColor: theme.inputBackground, borderColor: theme.inputBorder }]} placeholderTextColor={theme.placeholder} placeholder={t('testDepartmentNameExample')} value={departmentName} onChangeText={setdepartmentName} />
         <TouchableOpacity style={styles.button} onPress={handleSaveDepartment}>
-          <Text style={styles.buttonText}>Save Department</Text>
+          <Text style={styles.buttonText}>{t('testSaveDepartment')}</Text>
         </TouchableOpacity>
       </View>
 
       {/* 3. REFRESH BUTTON FOR BOTH */}
       <TouchableOpacity style={styles.refreshButton} onPress={loadScreenData}>
-        <Text style={styles.buttonText}>Refresh All Data</Text>
+        <Text style={styles.buttonText}>{t('testRefreshAllData')}</Text>
       </TouchableOpacity>
 
       {/* 4. USERS LIST */}
-      <Text style={styles.subHeader}>Saved Users:</Text>
+      <Text style={styles.subHeader}>{t('testSavedUsers')}</Text>
       <FlatList
         scrollEnabled={false} 
         data={users}
         keyExtractor={(item, index) => index.toString()}
         renderItem={({ item }) => (
           <View style={styles.card}>
-            <Text style={styles.text}>Name: {item.Name}</Text>
-            <Text style={styles.text}>Email: {item.Email}</Text>
+            <Text style={styles.text}>{t('testNameLabel')} {item.Name}</Text>
+            <Text style={styles.text}>{t('testEmailLabel')} {item.Email}</Text>
           </View>
         )}
-        ListEmptyComponent={<Text style={styles.emptyText}>No users found.</Text>}
+        ListEmptyComponent={<Text style={styles.emptyText}>{t('testNoUsersFound')}</Text>}
       />
 
       {/* 5. DEPARTMENTS LIST */}
-      <Text style={styles.subHeader}>Saved Department:</Text>
+      <Text style={styles.subHeader}>{t('testSavedDepartment')}</Text>
       <FlatList
         scrollEnabled={false}
         data={department}
         keyExtractor={(item, index) => index.toString()}
         renderItem={({ item }) => (
           <View style={styles.card}>
-            <Text style={styles.text}>Name: {item.departmentName}</Text>
+            <Text style={styles.text}>{t('testNameLabel')} {item.departmentName}</Text>
           </View>
         )}
-        ListEmptyComponent={<Text style={styles.emptyText}>No department found.</Text>}
+        ListEmptyComponent={<Text style={styles.emptyText}>{t('testNoDepartmentFound')}</Text>}
       />
       
       <View style={{ height: 60 }} /> 

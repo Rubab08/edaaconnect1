@@ -6,9 +6,11 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useEffect } from 'react';
 import { useLoading } from '../components/providers/LoadingContext';
+import { useTranslation } from '../components/providers/LanguageContext';
 
 export default function HomeScreen({ navigation }) {
   const { theme } = useAppTheme();
+  const { t } = useTranslation();
   const styles = createStyles(theme);
   const { setIsLoading } = useLoading();
 
@@ -29,21 +31,21 @@ export default function HomeScreen({ navigation }) {
         >
           <Ionicons name="menu" size={28} color={theme.text} />
         </Pressable>
-        <Text style={styles.headerTitle}>Home</Text>
+        <Text style={styles.headerTitle}>{t('navHome')}</Text>
         <View style={{ width: 40 }} />
       </View>
 
       <View style={styles.container}>
-        <Text style={styles.eyebrow}>Welcome</Text>
-        <Text style={styles.title}>Home</Text>
-        <Text style={styles.subtitle}>You have successfully signed in to your dashboard.</Text>
+        <Text style={styles.eyebrow}>{t('homeWelcome')}</Text>
+        <Text style={styles.title}>{t('navHome')}</Text>
+        <Text style={styles.subtitle}>{t('homeSubtitle')}</Text>
 
 
         <Pressable
           style={styles.button}
           onPress={() => navigation.navigate('Login')}
         >
-          <Text style={styles.buttonText}>Back to Login</Text>
+          <Text style={styles.buttonText}>{t('homeBackToLogin')}</Text>
         </Pressable>
       </View>
     {/*<ThemeToggle />*/}

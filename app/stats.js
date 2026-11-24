@@ -8,6 +8,7 @@ import { VictoryPie, LineSegment} from 'victory-native';
 import { getRequest } from '../components/mainURL.js';
 import { Formik } from 'formik';
 import { GET_PORTFOLIO_STATS } from '../components/EndPoints.js';
+import { useTranslation } from '../components/providers/LanguageContext';
    import {
   Modal,
   ModalBackdrop,
@@ -31,6 +32,7 @@ import { GET_PORTFOLIO_STATS } from '../components/EndPoints.js';
 
 const App = ({ navigation }) => {
   const { theme } = useAppTheme();
+  const { t } = useTranslation();
   const [chartData, setChartData] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [chartError, setChartError] = useState(null);
@@ -74,7 +76,7 @@ const App = ({ navigation }) => {
           </Text>
           <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 5 }}>
             <Ionicons name="information-circle-outline" size={14} color={theme.muted} />
-            <Text style={{ color: theme.muted, fontSize: theme.fonts.sizes.medium, marginLeft: 5 }}>Total Balance</Text>
+            <Text style={{ color: theme.muted, fontSize: theme.fonts.sizes.medium, marginLeft: 5 }}>{t('statsTotalBalance')}</Text>
             <TouchableOpacity
               onPress={() => setIsBalanceVisible(visible => !visible)}
               
@@ -105,11 +107,11 @@ const App = ({ navigation }) => {
 
             }}
           > 
-            <Text style={{ color: theme.text, fontWeight: theme.fonts.weights.bold, fontSize: theme.fonts.sizes.medium }}>DEPOSIT</Text>
+            <Text style={{ color: theme.text, fontWeight: theme.fonts.weights.bold, fontSize: theme.fonts.sizes.medium }}>{t('statsDeposit')}</Text>
           </TouchableOpacity>
 
           <TouchableOpacity style={{ backgroundColor: theme.danger, paddingVertical: 12, paddingHorizontal: 30, borderRadius: 8, flex: 1, marginLeft: 10, alignItems: 'center' }}>
-            <Text style={{ color: theme.text, fontWeight: theme.fonts.weights.bold, fontSize: theme.fonts.sizes.medium }}>WITHDRAW</Text>
+            <Text style={{ color: theme.text, fontWeight: theme.fonts.weights.bold, fontSize: theme.fonts.sizes.medium }}>{t('statsWithdraw')}</Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -117,7 +119,7 @@ const App = ({ navigation }) => {
         {/* Chart Section */}
         <View style={{ paddingHorizontal: 20, marginTop: 30 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-            <Text style={{ color: theme.text, fontSize: theme.fonts.sizes.large, fontWeight: theme.fonts.weights.semibold }}>Cash | Holding</Text>
+            <Text style={{ color: theme.text, fontSize: theme.fonts.sizes.large, fontWeight: theme.fonts.weights.semibold }}>{t('statsCashHolding')}</Text>
             
             <TouchableOpacity onPress={() => setIsDataVisible(!isDataVisible)}>
               <Ionicons 
@@ -182,7 +184,7 @@ const App = ({ navigation }) => {
             {/* Cash Card */}
             <View style={{ backgroundColor: theme.surface, borderRadius: 12, padding: 15, flex: 1, marginRight: 8 }}>
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 5 }}>
-                <Text style={{ color: theme.muted, fontSize: theme.fonts.sizes.medium }}>Cash</Text>
+                <Text style={{ color: theme.muted, fontSize: theme.fonts.sizes.medium }}>{t('statsCash')}</Text>
                 <View style={{ width: 10, height: 10, borderRadius: 2, backgroundColor: theme.surfaceAlt }} />
               </View>
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -208,7 +210,7 @@ const App = ({ navigation }) => {
             {/* Holding Card */}
             <View style={{ backgroundColor: theme.surface, borderRadius: 12, padding: 15, flex: 1, marginLeft: 8 }}>
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 5 }}>
-                <Text style={{ color: theme.muted, fontSize: theme.fonts.sizes.medium }}>Holding</Text>
+                <Text style={{ color: theme.muted, fontSize: theme.fonts.sizes.medium }}>{t('statsHolding')}</Text>
                 <View style={{ width: 10, height: 10, borderRadius: 2, backgroundColor: theme.accent }} />
               </View>
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -234,7 +236,7 @@ const App = ({ navigation }) => {
 
           {/* Unrealized Gain/Loss Card */}
           <View style={{ backgroundColor: theme.surface, borderRadius: 12, padding: 15 }}>
-            <Text style={{ color: theme.muted, fontSize: theme.fonts.sizes.medium, marginBottom: 5 }}>Unrealized Gain/Loss</Text>
+            <Text style={{ color: theme.muted, fontSize: theme.fonts.sizes.medium, marginBottom: 5 }}>{t('statsUnrealizedGainLoss')}</Text>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
               {isDataVisible ? (
                 <Text style={{ color: theme.text, fontSize: theme.fonts.sizes.large, fontWeight: theme.fonts.weights.bold }}>₼ 2,000,000</Text>
@@ -262,23 +264,23 @@ const App = ({ navigation }) => {
       <View style={{ position: 'absolute', bottom: 0, width: '100%', backgroundColor: theme.navBackground, flexDirection: 'row', justifyContent: 'space-around', paddingVertical: 15, paddingBottom: 25, borderTopWidth: 1, borderTopColor: theme.border }}>
         <TouchableOpacity style={{ alignItems: 'center' }}>
           <Ionicons name="folder-outline" size={20} color={theme.muted} />
-          <Text style={{ color: theme.muted, fontSize: theme.fonts.sizes.tiny, marginTop: 4 }}>Portfolio</Text>
+          <Text style={{ color: theme.muted, fontSize: theme.fonts.sizes.tiny, marginTop: 4 }}>{t('navPortfolio')}</Text>
         </TouchableOpacity>
         <TouchableOpacity style={{ alignItems: 'center' }}>
           <Ionicons name="document-text-outline" size={20} color={theme.muted} />
-          <Text style={{ color: theme.muted, fontSize: theme.fonts.sizes.tiny, marginTop: 4 }}>A/c Stmt</Text>
+          <Text style={{ color: theme.muted, fontSize: theme.fonts.sizes.tiny, marginTop: 4 }}>{t('statsAccountStatement')}</Text>
         </TouchableOpacity>
         <TouchableOpacity style={{ alignItems: 'center' }}>
           <Ionicons name="stats-chart-outline" size={20} color={theme.muted} />
-          <Text style={{ color: theme.muted, fontSize: theme.fonts.sizes.tiny, marginTop: 4 }}>Market</Text>
+          <Text style={{ color: theme.muted, fontSize: theme.fonts.sizes.tiny, marginTop: 4 }}>{t('statsMarket')}</Text>
         </TouchableOpacity>
         <TouchableOpacity style={{ alignItems: 'center' }}>
           <Ionicons name="receipt-outline" size={20} color={theme.muted} />
-          <Text style={{ color: theme.muted, fontSize: theme.fonts.sizes.tiny, marginTop: 4 }}>Order List</Text>
+          <Text style={{ color: theme.muted, fontSize: theme.fonts.sizes.tiny, marginTop: 4 }}>{t('statsOrderList')}</Text>
         </TouchableOpacity>
         <TouchableOpacity style={{ alignItems: 'center' }}>
           <Ionicons name="wallet-outline" size={20} color={theme.muted} />
-          <Text style={{ color: theme.muted, fontSize: theme.fonts.sizes.tiny, marginTop: 4 }}>Wallet</Text>
+          <Text style={{ color: theme.muted, fontSize: theme.fonts.sizes.tiny, marginTop: 4 }}>{t('statsWallet')}</Text>
         </TouchableOpacity>
       </View>
     {/*<ThemeToggle />*/}
@@ -324,7 +326,7 @@ const App = ({ navigation }) => {
   <Heading fontSize={theme.fonts.sizes.large} fontWeight={theme.fonts.weights.bold} color={theme.text}
   textAlign="center"
   >
-    Deposit Amount
+    {t('statsDepositAmount')}
   
   </Heading>
    <GluestackText
@@ -332,7 +334,7 @@ const App = ({ navigation }) => {
           fontSize={theme.fonts.sizes.medium}
           textAlign="center"
         >
-          Add amount to your account
+          {t('statsAddAmountToAccount')}
         </GluestackText>
       </VStack>
 
@@ -361,11 +363,11 @@ const App = ({ navigation }) => {
         const errors = {};
 
         if (!values.name) {
-          errors.name = 'Name is required';
+          errors.name = t('statsNameRequired');
         }
 
         if (!values.amount) {
-          errors.amount = 'Amount is required';
+          errors.amount = t('statsAmountRequired');
         }
 
         return errors;
@@ -412,7 +414,7 @@ const App = ({ navigation }) => {
                   </Box>
 
                 <InputField
-                  placeholder="Enter Name"
+                  placeholder={t('statsEnterName')}
                   placeholderTextColor={theme.muted}
                   color={theme.text}
                   value={values.name}
@@ -452,7 +454,7 @@ const App = ({ navigation }) => {
 
                   <InputField
                     flex={1}
-                    placeholder="Enter Amount"
+                    placeholder={t('statsEnterAmount')}
                     placeholderTextColor={theme.muted}
                     color={theme.text}
                     value={values.amount}
@@ -500,7 +502,7 @@ const App = ({ navigation }) => {
                     fontWeight={theme.fonts.weights.bold}
                     fontSize={theme.fonts.sizes.medium}
                   >
-                    Deposit
+                    {t('statsDeposit')}
                   </ButtonText>
 
                 </HStack>
@@ -526,7 +528,7 @@ const App = ({ navigation }) => {
                   fontWeight={theme.fonts.weights.semibold}
                   fontSize={theme.fonts.sizes.medium}
                 >
-                  Cancel
+                  {t('statsCancel')}
                 </ButtonText>
 
               </Button>

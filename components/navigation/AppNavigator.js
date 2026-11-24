@@ -6,6 +6,7 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createDrawerNavigator, DrawerContentScrollView } from '@react-navigation/drawer';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import Ionicons from '@expo/vector-icons/Ionicons';
+import { useTranslation } from '../providers/LanguageContext';
 
 import OnboardingScreen from '../../app/onboarding';
 import LoginScreen from '../../app/login';
@@ -18,26 +19,28 @@ import TestScreen from '../../app/TestScreen';
 import StatsScreen from '../../app/stats';
 import DemoScreen from '../../app/demo';
 import TutorialScreen from '../../app/tutorial';
+import AccountSetup from '../../app/AccountSetup';
 
 const Stack = createNativeStackNavigator();
 const Drawer = createDrawerNavigator();
 const Tabs = createBottomTabNavigator();
 
 function CustomDrawerContent(props) {
+  const { t } = useTranslation();
   const drawerItems = [
-    { label: 'Home', target: 'HomeMain' },
-    { label: 'Chat', target: 'Chat' },
-    { label: 'Portfolio', target: 'Stats' },
-    { label: 'Demo', target: 'Demo' },
-    { label: 'Test Screen', target: 'TestScreen' },
-    { label: 'Login', target: 'Login' },
-    { label: 'Register', target: 'Register' },
+    { label: t('navHome'), target: 'HomeMain' },
+    { label: t('navChat'), target: 'Chat' },
+    { label: t('navPortfolio'), target: 'Stats' },
+    { label: t('navDemo'), target: 'Demo' },
+    { label: t('navTestScreen'), target: 'TestScreen' },
+    { label: t('navLogin'), target: 'Login' },
+    { label: t('navRegister'), target: 'Register' },
   ];
 
   return (
     <DrawerContentScrollView {...props} style={styles.drawerContent}>
       <View style={styles.drawerHeader}>
-        <Text style={styles.drawerTitle}>MAIN MENU</Text>
+        <Text style={styles.drawerTitle}>{t('navMainMenu')}</Text>
       </View>
 
       {drawerItems.map((item) => (
@@ -59,6 +62,7 @@ function CustomDrawerContent(props) {
 function HomeDrawer() {
 
 const navigation = useNavigation();
+const { t } = useTranslation();
 const alertshown = useRef(false);
 
 const handleInactivity = (isInactive) => {
@@ -110,7 +114,7 @@ const handleInactivity = (isInactive) => {
       <Drawer.Screen name="Chat" component={ChatScreen}
         options={{
           headerShown: true,
-          headerTitle: 'INBOX',
+          headerTitle: t('navChat'),
           headerStyle: { backgroundColor: '#e2aeef' },
           headerTintColor: '#1F2937'
         }}
@@ -121,7 +125,7 @@ const handleInactivity = (isInactive) => {
         component={StatsScreen}  
         options={({ navigation }) => ({ 
           headerShown: true,
-          headerTitle: 'PORTFOLIO',
+          headerTitle: t('navPortfolio'),
           headerStyle: { backgroundColor: '#1A1B41' },
           headerTintColor: 'white',
           headerLeft: () => (
@@ -149,6 +153,7 @@ const handleInactivity = (isInactive) => {
 }
 
 function HomeTabs() {
+  const { t } = useTranslation();
   return (
     <Tabs.Navigator
       screenOptions={({ route }) => ({
@@ -176,9 +181,9 @@ function HomeTabs() {
         },
       })}
     >
-      <Tabs.Screen name="HomeMain" component={HomeScreen} options={{ tabBarLabel: 'Home' }} />
-      <Tabs.Screen name="Profile" component={ProfileScreen} />
-      <Tabs.Screen name="Settings" component={SettingsScreen} />
+      <Tabs.Screen name="HomeMain" component={HomeScreen} options={{ tabBarLabel: t('navHome') }} />
+      <Tabs.Screen name="Profile" component={ProfileScreen} options={{ tabBarLabel: t('navProfile') }} />
+      <Tabs.Screen name="Settings" component={SettingsScreen} options={{ tabBarLabel: t('navSettings') }} />
     </Tabs.Navigator>
   );
 }
@@ -209,6 +214,12 @@ export default function AppNavigator() {
           component={TutorialScreen}
           options={{ headerShown: false }}
         />
+
+        <Stack.Screen
+  name="AccountSetup"
+  component={AccountSetup}
+  options={{ headerShown: false }}
+/>
       </Stack.Navigator>
     </NavigationContainer>
   );

@@ -8,9 +8,11 @@ import { VictoryChart, VictoryArea, VictoryAxis, VictoryScatter } from 'victory-
 import { Defs, LinearGradient, Stop } from 'react-native-svg';
 import { getRequest } from '../components/mainURL.js'; 
 import { GET_DEMO } from '../components/EndPoints.js'; 
+import { useTranslation } from '../components/providers/LanguageContext';
 
 const Demo = () => {
   const { theme } = useAppTheme();
+  const { t } = useTranslation();
   const [chartData, setChartData] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
 
@@ -41,7 +43,7 @@ const Demo = () => {
             <View style={{ width: 1, height: 30, backgroundColor: theme.surfaceAlt, marginRight: 10 }} />
             <Ionicons name="menu" size={24} color={theme.text} />
           </View>
-          <Text style={{ color: theme.text, fontSize: theme.fonts.sizes.large, fontWeight: theme.fonts.weights.semibold }}>Portfolio Performance</Text>
+          <Text style={{ color: theme.text, fontSize: theme.fonts.sizes.large, fontWeight: theme.fonts.weights.semibold }}>{t('demoPortfolioPerformance')}</Text>
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>
             <Ionicons name="search" size={24} color={theme.text} style={{ marginRight: 14 }} />
             <Ionicons name="notifications-outline" size={24} color={theme.text} />
@@ -119,23 +121,23 @@ const Demo = () => {
       <View style={{ position: 'absolute', bottom: 0, width: '100%', backgroundColor: theme.navBackground, flexDirection: 'row', justifyContent: 'space-around', paddingVertical: 15, paddingBottom: 25, borderTopWidth: 1, borderTopColor: theme.border }}>
         <TouchableOpacity style={{ alignItems: 'center' }}>
           <Ionicons name="folder-outline" size={20} color={theme.muted} />
-          <Text style={{ color: theme.muted, fontSize: theme.fonts.sizes.tiny, marginTop: 4 }}>Portfolio</Text>
+          <Text style={{ color: theme.muted, fontSize: theme.fonts.sizes.tiny, marginTop: 4 }}>{t('navPortfolio')}</Text>
         </TouchableOpacity>
         <TouchableOpacity style={{ alignItems: 'center' }}>
           <Ionicons name="document-text-outline" size={20} color={theme.muted} />
-          <Text style={{ color: theme.muted, fontSize: theme.fonts.sizes.tiny, marginTop: 4 }}>A/c Stmt</Text>
+          <Text style={{ color: theme.muted, fontSize: theme.fonts.sizes.tiny, marginTop: 4 }}>{t('statsAccountStatement')}</Text>
         </TouchableOpacity>
         <TouchableOpacity style={{ alignItems: 'center' }}>
           <Ionicons name="stats-chart-outline" size={20} color={theme.muted} />
-          <Text style={{ color: theme.muted, fontSize: theme.fonts.sizes.tiny, marginTop: 4 }}>Market</Text>
+          <Text style={{ color: theme.muted, fontSize: theme.fonts.sizes.tiny, marginTop: 4 }}>{t('statsMarket')}</Text>
         </TouchableOpacity>
         <TouchableOpacity style={{ alignItems: 'center' }}>
           <Ionicons name="receipt-outline" size={20} color={theme.muted} />
-          <Text style={{ color: theme.muted, fontSize: theme.fonts.sizes.tiny, marginTop: 4 }}>Order List</Text>
+          <Text style={{ color: theme.muted, fontSize: theme.fonts.sizes.tiny, marginTop: 4 }}>{t('statsOrderList')}</Text>
         </TouchableOpacity>
         <TouchableOpacity style={{ alignItems: 'center' }}>
           <Ionicons name="wallet-outline" size={20} color={theme.muted} />
-          <Text style={{ color: theme.muted, fontSize: theme.fonts.sizes.tiny, marginTop: 4 }}>Wallet</Text>
+          <Text style={{ color: theme.muted, fontSize: theme.fonts.sizes.tiny, marginTop: 4 }}>{t('statsWallet')}</Text>
         </TouchableOpacity>
       </View>
     {/*<ThemeToggle />*/}

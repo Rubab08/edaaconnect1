@@ -6,6 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { io } from 'socket.io-client';
 import { useUser } from '../components/providers/UserContext';
+import { useTranslation } from '../components/providers/LanguageContext';
 import {
   Box,
   VStack,
@@ -24,6 +25,7 @@ const socket = io(SERVER_URL);
 
 export default function ChatScreen({ navigation }) {
   const { theme } = useAppTheme();
+  const { t } = useTranslation();
   const { nin } = useUser();
   const myId = nin;
   const [recipientId, setRecipientId] = useState('');
@@ -144,10 +146,10 @@ export default function ChatScreen({ navigation }) {
             </Box>
             <VStack flex={1} space="xs">
               <Heading fontSize={theme.fonts.sizes.large} color={theme.text}>
-                Messages
+                {t('chatMessages')}
               </Heading>
               <Text fontSize={theme.fonts.sizes.small} color={theme.muted}>
-                Signed in as {myId || 'Guest'}
+                {t('chatSignedInAs')} {myId || t('chatGuest')}
               </Text>
             </VStack>
             <Box
@@ -157,13 +159,13 @@ export default function ChatScreen({ navigation }) {
               bg={isConnected ? '#22C55E' : '#F59E0B'}
             />
             <Text fontSize={theme.fonts.sizes.tiny} color={theme.muted}>
-              {isConnected ? 'Online' : 'Connecting'}
+              {isConnected ? t('chatOnline') : t('chatConnecting')}
             </Text>
           </HStack>
 
           <VStack space="xs">
             <Text fontSize={theme.fonts.sizes.tiny} color={theme.muted} fontWeight={theme.fonts.weights.semibold}>
-              SEND TO
+              {t('chatSendTo')}
             </Text>
             <Input
               variant="outline"
@@ -175,8 +177,8 @@ export default function ChatScreen({ navigation }) {
               <InputField
               color={theme.inputText}
               placeholderTextColor={theme.placeholder}
-                accessibilityLabel="Recipient identity"
-                placeholder="Enter recipient ID"
+                accessibilityLabel={t('chatRecipientIdentity')}
+                placeholder={t('chatEnterRecipientId')}
                 value={recipientId}
                 onChangeText={setRecipientId}
                 autoCapitalize="none"
@@ -212,10 +214,10 @@ export default function ChatScreen({ navigation }) {
                 </Box>
                 <VStack alignItems="center" space="xs">
                   <Heading fontSize={theme.fonts.sizes.large} color={theme.text}>
-                    Start your conversation
+                    {t('chatStartConversation')}
                   </Heading>
                   <Text color={theme.muted} fontSize={theme.fonts.sizes.medium} textAlign="center">
-                    Enter a recipient ID above, then send your first message.
+                    {t('chatEnterRecipientThenSend')}
                   </Text>
                 </VStack>
               </VStack>
@@ -243,8 +245,8 @@ export default function ChatScreen({ navigation }) {
             <InputField
               color={theme.inputText}
               placeholderTextColor={theme.placeholder}
-              accessibilityLabel="Message"
-              placeholder="Write a message..."
+              accessibilityLabel={t('chatMessageAccessibility')}
+              placeholder={t('chatWriteMessage')}
               value={message}
               onChangeText={setMessage}
               editable={Boolean(recipientId.trim())}
@@ -261,9 +263,9 @@ export default function ChatScreen({ navigation }) {
             px="$4"
             isDisabled={!recipientId.trim() || !message.trim()}
             onPress={sendMessage}
-            accessibilityLabel="Send message"
+            accessibilityLabel={t('chatSend')}
           >
-            <ButtonText fontSize={theme.fonts.sizes.medium} fontWeight={theme.fonts.weights.semibold}>Send</ButtonText>
+            <ButtonText fontSize={theme.fonts.sizes.medium} fontWeight={theme.fonts.weights.semibold}>{t('chatSend')}</ButtonText>
           </Button>
         </HStack>
       </KeyboardAvoidingView>

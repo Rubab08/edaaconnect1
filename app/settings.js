@@ -14,16 +14,18 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 
 import { useAppTheme } from '../components/theme/ThemeManager';
+import { useTranslation } from '../components/providers/LanguageContext';
 
 export default function SettingsScreen() {
 
   const { theme, mode, toggleTheme } = useAppTheme();
+  const { t } = useTranslation();
 
   const settings = [
-    { id: '1', title: 'Profile' },
-    { id: '2', title: 'Notifications' },
-    { id: '3', title: 'Privacy' },
-    { id: '4', title: 'Security' },
+    { id: '1', title: t('navProfile') },
+    { id: '2', title: t('settingsNotifications') },
+    { id: '3', title: t('settingsPrivacy') },
+    { id: '4', title: t('settingsSecurity') },
   ];
 
   const renderSetting = ({ item }) => (
@@ -72,7 +74,7 @@ export default function SettingsScreen() {
               fontWeight: theme.fonts.weights.bold,
             }}
           >
-            Settings
+            {t('settingsTitle')}
           </Text>
 
           <TouchableOpacity
@@ -80,7 +82,7 @@ export default function SettingsScreen() {
             style={styles.themeButton}
             activeOpacity={0.7}
             accessibilityRole="button"
-            accessibilityLabel="Toggle dark and light mode"
+            accessibilityLabel={t('settingsToggleTheme')}
           >
             <Ionicons
               name={
