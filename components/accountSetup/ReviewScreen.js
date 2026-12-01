@@ -1,5 +1,6 @@
 
-import React from 'react';
+import React, { useState } from 'react';
+import { Pressable } from 'react-native';
 
 import {
   VStack,
@@ -18,6 +19,7 @@ export default function ReviewScreen() {
   const { values } = useFormikContext();
   const { theme } = useAppTheme();
   const { t } = useTranslation();
+  const [expandedSections, setExpandedSections] = useState({});
 
   //  Colors
   const primary = '#087DE3';
@@ -62,6 +64,15 @@ export default function ReviewScreen() {
         ['accountBankType', values.bankType],
       ],
     },
+
+    {
+      title: 'Demo Information',
+      icon: 'document-text-outline',
+
+       details: [
+        ['Demo', values.demo],
+  ],
+},
 
   ];
 
@@ -145,120 +156,108 @@ export default function ReviewScreen() {
 
       {/* Display grouped review cards */}
 
-      {sections.map((section) => (
+      {sections.map((section) => {
+        const isExpanded = Boolean(expandedSections[section.title]);
 
-        <VStack
-          key={section.title}
-          bg={surface}
-          borderWidth={1}
-          borderColor={border}
-          borderRadius={12}
-          p={14}
-          space="md"
-        >
-
-          {/* Card header */}
-
-          <HStack
-            alignItems="center"
-            space="sm"
+        return (
+          <VStack
+            key={section.title}
+            bg={surface}
+            borderWidth={1}
+            borderColor={border}
+            borderRadius={12}
+            p={14}
+            space="md"
           >
-
-            <Box
-              w={34}
-              h={34}
-              borderRadius={8}
-              bg="rgba(8, 125, 227, 0.15)"
-              alignItems="center"
-              justifyContent="center"
+            <Pressable
+              accessibilityRole="button"
+              accessibilityState={{ expanded: isExpanded }}
+              onPress={() => {
+                setExpandedSections((previous) => ({
+                  ...previous,
+                  [section.title]: !previous[section.title],
+                }));
+              }}
             >
-
-              <Ionicons
-                name={section.icon}
-                size={18}
-                color={primary}
-              />
-
-            </Box>
-
-            <Text
-              flex={1}
-              color={theme.text}
-              fontSize={16}
-              fontWeight="$semibold"
-            >
-              {t(section.title)}
-            </Text>
-
-          </HStack>
-
-
-          {/* UI CHANGE: Card header divider */}
-
-          <Box
-            h={1}
-            bg={border}
-          />
-
-
-          {/* UI CHANGE: Display section details */}
-
-          {section.details.map(([label, value], index) => (
-
-            <VStack
-              key={label}
-              space="sm"
-            >
-
-              <HStack
-                justifyContent="space-between"
-                alignItems="flex-start"
-                space="md"
-                py={4}
-              >
-
-                {/* Field label */}
-
-                <Text
-                  flex={1}
-                  color={theme.text}
-                  opacity={0.65}
-                  fontSize={theme.fonts.sizes.medium}
-                >
-                  {t(label)}
-                </Text>
-
-
-                {/* Field value */}
-
-                <Text
-                  flex={1}
-                  color={theme.text}
-                  fontSize={theme.fonts.sizes.medium}
-                  fontWeight="$medium"
-                  textAlign="right"
-                >
-                  {displayValue(label, value)}
-                </Text>
-
-              </HStack>
-
-
-              {/* UI CHANGE: Divider between details */}
-
-              {index < section.details.length - 1 && (
+              <HStack alignItems="center" space="sm">
                 <Box
-                  h={1}
-                  bg={border}
-                  opacity={0.5}
+                  w={34}
+                  h={34}
+                  borderRadius={8}
+                  bg="rgba(8, 125, 227, 0.15)"
+                  alignItems="center"
+                  justifyContent="center"
+                >
+                  <Ionicons
+                    name={section.icon}
+                    size={18}
+                    color={primary}
+                  />
+                </Box>
+
+                <Text
+                  flex={1}
+                  color={theme.text}
+                  fontSize={16}
+                  fontWeight="$semibold"
+                >
+                  {t(section.title)}
+                </Text>
+
+                <Ionicons
+                  name={isExpanded ? 'chevron-up' : 'chevron-down'}
+                  size={18}
+                  color={theme.text}
                 />
-              )}
+              </HStack>
+            </Pressable>
 
-            </VStack>
-          ))}
+            {isExpanded && (
+              <>
+                <Box h={1} bg={border} />
 
-        </VStack>
-      ))}
+                {section.details.map(([label, value], index) => (
+                  <VStack key={label} space="sm">
+                    <HStack
+                      justifyContent="space-between"
+                      alignItems="flex-start"
+                      space="md"
+                      py={4}
+                    >
+                      <Text
+                        flex={1}
+                        color={theme.text}
+                        opacity={0.65}
+                        fontSize={theme.fonts.sizes.medium}
+                      >
+                        {t(label)}
+                      </Text>
+
+                      <Text
+                        flex={1}
+                        color={theme.text}
+                        fontSize={theme.fonts.sizes.medium}
+                        fontWeight="$medium"
+                        textAlign="right"
+                      >
+                        {displayValue(label, value)}
+                      </Text>
+                    </HStack>
+
+                    {index < section.details.length - 1 && (
+                      <Box
+                        h={1}
+                        bg={border}
+                        opacity={0.5}
+                      />
+                    )}
+                  </VStack>
+                ))}
+              </>
+            )}
+          </VStack>
+        );
+      })}
 
     </VStack>
   );

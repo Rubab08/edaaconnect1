@@ -227,14 +227,13 @@ export default function BankScreen({ isNationalityOne }) {
       })}
 
       {/* BANK TYPE DROPDOWN */}
+      {!isNationalityOne && (
+        <VStack space="xs">
 
-      <VStack space="xs">
-
-        {/* Dropdown label with lock icon */}
+        {/* Dropdown label */}
 
         <HStack
           alignItems="center"
-          justifyContent="space-between"
         >
 
           <Text
@@ -246,15 +245,6 @@ export default function BankScreen({ isNationalityOne }) {
             {t('accountBankType')}
           </Text>
 
-
-          {!isNationalityOne && (
-            <Ionicons
-              name="lock-closed-outline"
-              size={15}
-              color={placeholderColor}
-            />
-          )}
-
         </HStack>
 
         <Dropdown
@@ -265,16 +255,12 @@ export default function BankScreen({ isNationalityOne }) {
             borderBottomWidth: 1,
 
             borderColor:
-              isNationalityOne &&
-              touched.bankType &&
-              errors.bankType
+              touched.bankType && errors.bankType
                 ? errorColor
                 : border,
 
             paddingHorizontal: 12,
 
-            // Faded appearance when locked
-            opacity: isNationalityOne ? 1 : 0.5,
           }}
 
           placeholderStyle={{
@@ -309,17 +295,9 @@ export default function BankScreen({ isNationalityOne }) {
           labelField="label"
           valueField="value"
 
-          // Conditional placeholder
-          placeholder={
-            isNationalityOne
-              ? t('accountSelectBankType')
-              : t('accountBankTypeLocked')
-          }
+          placeholder={t('accountSelectBankType')}
 
           value={values.bankType}
-
-    
-          disable={!isNationalityOne}
 
           onChange={(item) => {
             setFieldValue('bankType', item.value);
@@ -332,8 +310,7 @@ export default function BankScreen({ isNationalityOne }) {
 
         {/* Bank Type error styling */}
 
-        {isNationalityOne &&
-          touched.bankType &&
+        {touched.bankType &&
           errors.bankType && (
 
             <HStack
@@ -358,7 +335,8 @@ export default function BankScreen({ isNationalityOne }) {
             </HStack>
           )}
 
-      </VStack>
+        </VStack>
+      )}
 
     </VStack>
   );

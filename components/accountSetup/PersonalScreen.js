@@ -288,7 +288,7 @@ export default function PersonalScreen({ setIsNationalityOne }) {
             
             setFieldValue('nationality', item.value); //save to formik for review and submission
 
-            if (!isNationalityOne) {
+            if (isNationalityOne) {
               setFieldValue('bankType', '', false);
             }
 
