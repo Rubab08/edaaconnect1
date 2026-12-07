@@ -16,7 +16,7 @@ export const DarkMode = {
   navBackground: '#0a1128',
 
   
-  onboardingBackground: '#1e2343',
+  onboardingBackground: '#0B2044',
   onboardingTitle: '#ffffff',
 
   languageText: '#ffffff',

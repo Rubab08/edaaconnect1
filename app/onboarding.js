@@ -1,6 +1,5 @@
-
+import React from 'react';
 import { useAppTheme } from '../components/theme/ThemeManager';
-//import ThemeToggle from '../components/theme/ThemeToggle';
 import Ionicons from '@expo/vector-icons/Ionicons';
 
 import {
@@ -17,14 +16,16 @@ import { useTranslation } from '../components/providers/LanguageContext';
 export default function OnboardingScreen({ navigation }) {
 
   const { t, language, toggleLanguage } = useTranslation();
-  const { theme } = useAppTheme();
+  const { theme, mode } = useAppTheme();
+  const outlineColor =
+    mode === 'dark' ? '#C4B5FD' : '#6D28D9';
 
   const text = {
     title: t('welcomeTitle'),
     language: language === 'en' ? 'العربية' : 'English',
     login: t('loginBtn'),
     createAccount: t('createAccountPrompt'),
-    accountSetup: t('accountSetupTitle'),
+
     copyright: t('copyright') || '© Edaa Connect',
   };
 
@@ -36,9 +37,10 @@ export default function OnboardingScreen({ navigation }) {
       }}
       edges={['top', 'bottom']}
     >
+
       <StatusBar
-        barStyle={theme.statusBarStyle}
-        backgroundColor="#1e2343"
+        barStyle="light-content"
+        backgroundColor={theme.onboardingBackground}
       />
 
       <View
@@ -58,6 +60,7 @@ export default function OnboardingScreen({ navigation }) {
             justifyContent: 'flex-end',
           }}
         >
+
           <Text
             style={{
               position: 'absolute',
@@ -72,6 +75,7 @@ export default function OnboardingScreen({ navigation }) {
             {text.title}
           </Text>
 
+          {/* LANGUAGE BUTTON */}
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={
@@ -87,6 +91,7 @@ export default function OnboardingScreen({ navigation }) {
               zIndex: 1,
             }}
           >
+
             <Ionicons
               name="language-outline"
               size={20}
@@ -102,8 +107,11 @@ export default function OnboardingScreen({ navigation }) {
             >
               {text.language}
             </Text>
+
           </Pressable>
+
         </View>
+
 
         {/* ONBOARDING IMAGE */}
         <View
@@ -114,97 +122,128 @@ export default function OnboardingScreen({ navigation }) {
             paddingBottom: 70,
           }}
         >
+
           <Image
-            source={require('../assets/onboarding scren 5.png')}
+            source={require('../assets/onboarding screen img.jpeg')}
             style={{
-              width: 300,
-              height: 239,
+              width: 240,
+              height: 220,
             }}
             resizeMode="contain"
             accessibilityLabel="Edaa Connect logo"
           />
+
         </View>
 
-        {/* BUTTONS */}
-        <View style={{ marginBottom: 24 }}>
+        <View
+          style={{
+            width: '100%',
+            marginBottom: 24,
+            gap: 20,
+          }}
+        >
 
-          {/*LOGIN BUTTON */}
+          {/* LOGIN BUTTON */}
           <Pressable
             accessibilityRole="button"
             onPress={() => navigation.navigate('Login')}
+
+            // Direct style instead of pressed callback
             style={{
-              height: 48,
-              borderRadius: 9,
+              width: '100%',
+              height: 54,
+              borderRadius: 14,
               backgroundColor: theme.loginButton,
+
+              // Horizontal alignment
+              flexDirection: 'row',
               alignItems: 'center',
-              justifyContent: 'center',
-              marginBottom: 32,
+              justifyContent: 'space-between',
+              paddingHorizontal: 18,
             }}
           >
+
+            {/* LOGIN ICON */}
+            <Ionicons
+              name="log-in-outline"
+              size={23}
+              color={theme.loginButtonText}
+            />
+
+            {/* LOGIN TEXT */}
             <Text
               style={{
                 color: theme.loginButtonText,
                 fontSize: theme.fonts.sizes.large,
-                fontWeight: theme.fonts.weights.medium,
+                fontWeight: '600',
+                textAlign: 'center',
               }}
             >
               {text.login}
             </Text>
+
+            {/* ARROW ICON */}
+            <Ionicons
+              name={
+                language === 'en'
+                  ? 'arrow-forward-outline'
+                  : 'arrow-back-outline'
+              }
+              size={23}
+              color={theme.loginButtonText}
+            />
+
           </Pressable>
+
 
           {/* REGISTER BUTTON */}
           <Pressable
             accessibilityRole="button"
             onPress={() => navigation.navigate('Register')}
+
             style={{
-              height: 48,
-              borderRadius: 9,
-              backgroundColor: theme.registerButton,
+              width: '100%',
+              height: 54,
+              borderRadius: 14,
+
+              // Transparent outlined button
+              backgroundColor: 'transparent',
+              borderWidth: 1.5,
+              borderColor: outlineColor,
+
+              // Horizontal alignment
+              flexDirection: 'row',
               alignItems: 'center',
               justifyContent: 'center',
+              gap: 10,
             }}
           >
+
+            {/* REGISTER ICON */}
+            <Ionicons
+              name="person-add-outline"
+              size={22}
+              color={outlineColor}
+            />
+
+            {/* REGISTER TEXT */}
             <Text
               style={{
-                color: theme.registerButtonText,
+                color: outlineColor,
                 fontSize: theme.fonts.sizes.large,
-                fontWeight: theme.fonts.weights.medium,
+                fontWeight: '600',
                 textAlign: 'center',
               }}
             >
               {text.createAccount}
             </Text>
-          </Pressable>
 
-          {/* ACCOUNT SETUP BUTTON ADDED */}
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={text.accountSetup}
-            onPress={() => navigation.navigate('AccountSetup')}
-            style={{
-              height: 48,
-              borderRadius: 9,
-              backgroundColor: theme.registerButton,
-              alignItems: 'center',
-              justifyContent: 'center',
-              marginTop: 16,
-            }}
-          >
-            <Text
-              style={{
-                color: theme.registerButtonText,
-                fontSize: theme.fonts.sizes.large,
-                fontWeight: theme.fonts.weights.medium,
-                textAlign: 'center',
-              }}
-            >
-              {text.accountSetup}
-            </Text>
           </Pressable>
 
         </View>
 
-        {/* FOOTER  */}
+
+        {/* FOOTER */}
         <View
           style={{
             borderTopWidth: 0.5,
@@ -214,6 +253,7 @@ export default function OnboardingScreen({ navigation }) {
             marginHorizontal: 10,
           }}
         >
+
           <Text
             style={{
               color: theme.copyrightText,
@@ -224,11 +264,11 @@ export default function OnboardingScreen({ navigation }) {
           >
             {text.copyright}
           </Text>
+
         </View>
 
       </View>
 
-      {/* <ThemeToggle /> */}
 
     </SafeAreaView>
   );

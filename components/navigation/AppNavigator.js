@@ -15,9 +15,6 @@ import {NavigationContainer, useNavigation,
 
 import {createNativeStackNavigator} from '@react-navigation/native-stack';
 import {createDrawerNavigator,DrawerContentScrollView,} from '@react-navigation/drawer';
-
-import {createBottomTabNavigator} from '@react-navigation/bottom-tabs';
-
 import Ionicons from '@expo/vector-icons/Ionicons';
 
 import { useTranslation } from '../providers/LanguageContext';
@@ -29,7 +26,6 @@ import { useAppTheme,toggleTheme} from '../theme/ThemeManager';
 import OnboardingScreen from '../../app/onboarding';
 import LoginScreen from '../../app/login';
 import RegisterScreen from '../../app/register';
-import HomeScreen from '../../app/home';
 import ChatScreen from '../../app/chat';
 import ProfileScreen from '../../app/profile';
 import SettingsScreen from '../../app/settings';
@@ -38,13 +34,11 @@ import StatsScreen from '../../app/stats';
 import DemoScreen from '../../app/demo';
 import TutorialScreen from '../../app/tutorial';
 import AccountSetup from '../../app/AccountSetup';
+import SplashScreen from '../../app/SplashScreen';
 
 
 const Stack = createNativeStackNavigator();
 const Drawer = createDrawerNavigator();
-const Tabs = createBottomTabNavigator();
-
-
 // CUSTOM DRAWER CONTENT
 
 function CustomDrawerContent(props) {
@@ -78,11 +72,6 @@ function CustomDrawerContent(props) {
 
   const drawerItems = [
     {
-      label: t('navHome'),
-      target: 'HomeMain',
-      icon: 'home-outline',
-    },
-    {
       label: t('navChat'),
       target: 'Chat',
       icon: 'chatbubble-ellipses-outline',
@@ -112,6 +101,7 @@ function CustomDrawerContent(props) {
       target: 'Register',
       icon: 'person-add-outline',
     },
+
   ];
 
 
@@ -330,12 +320,7 @@ function CustomDrawerContent(props) {
 
           onPress={() => {
 
-            props.navigation.navigate(
-              'HomeMain',
-              {
-                screen: 'Settings',
-              }
-            );
+            props.navigation.navigate('Settings');
 
             props.navigation.closeDrawer();
 
@@ -465,11 +450,12 @@ function HomeDrawer() {
 
       <Drawer.Navigator
 
-        initialRouteName="HomeMain"
+        initialRouteName="Stats"
 
         screenOptions={{
 
           headerShown: false,
+          swipeEnabled: false,
 
           // Wider modern drawer
           drawerStyle: {
@@ -492,12 +478,46 @@ function HomeDrawer() {
         )}
       >
 
-        {/*  Home screen */}
+       <Drawer.Screen
+  name="Profile"
+  component={ProfileScreen}
+         options={({ navigation }) => ({
+           headerShown: true,
+           headerTitle: t('navProfile'),
+           headerStyle: {
+             backgroundColor: '#1A1B41',
+           },
+           headerTintColor: 'white',
+           headerLeft: () => (
+             <Pressable
+               onPress={() => navigation.navigate('Stats')}
+               accessibilityRole="button"
+               accessibilityLabel={t('accountBack')}
+               hitSlop={10}
+               style={{ marginLeft: 5, marginRight: 20 }}
+             >
+               <Ionicons
+                 name="arrow-back"
+                 size={24}
+                 color="white"
+               />
+             </Pressable>
+           ),
+         })}
+/>
 
-        <Drawer.Screen
-          name="HomeMain"
-          component={HomeTabs}
-        />
+<Drawer.Screen
+  name="Settings"
+  component={SettingsScreen}
+  options={{
+    headerShown: true,
+    headerTitle: t('navSettings'),
+    headerStyle: {
+      backgroundColor: '#1A1B41',
+    },
+    headerTintColor: 'white',
+  }}
+/>
 
 
         {/* Chat screen */}
@@ -506,16 +526,32 @@ function HomeDrawer() {
           name="Chat"
           component={ChatScreen}
 
-          options={{
+          options={({ navigation }) => ({
             headerShown: true,
             headerTitle: t('navChat'),
 
             headerStyle: {
-              backgroundColor: '#e2aeef',
+              backgroundColor: '#8b3dff',
             },
 
             headerTintColor: '#1F2937',
-          }}
+
+            headerLeft: () => (
+              <Pressable
+                onPress={() => navigation.navigate('Stats')}
+                accessibilityRole="button"
+                accessibilityLabel={t('accountBack')}
+                hitSlop={10}
+                style={{ marginLeft: 5, marginRight: 20 }}
+              >
+                <Ionicons
+                  name="arrow-back"
+                  size={24}
+                  color="#1F2937"
+                />
+              </Pressable>
+            ),
+          })}
         />
 
 
@@ -528,6 +564,7 @@ function HomeDrawer() {
           options={({ navigation }) => ({
 
             headerShown: true,
+            swipeEnabled: true,
 
             headerTitle: t('navPortfolio'),
 
@@ -555,28 +592,31 @@ function HomeDrawer() {
             ),
 
             headerRight: () => (
-
-              <View
-                style={{
-                  flexDirection: 'row',
-                  marginRight: 15,
-                }}
+              <Pressable
+                onPress={() => navigation.navigate('Profile')}
+                accessibilityRole="button"
+                accessibilityLabel={t('navProfile')}
+                hitSlop={10}
+                style={{ marginRight: 15 }}
               >
-
-                <Ionicons
-                  name="search"
-                  size={24}
-                  color="white"
-                  style={{ marginRight: 14 }}
-                />
-
-                <Ionicons
-                  name="notifications-outline"
-                  size={24}
-                  color="white"
-                />
-
-              </View>
+                <View
+                  style={{
+                    width: 34,
+                    height: 34,
+                    borderRadius: 17,
+                    borderWidth: 1,
+                    borderColor: 'white',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                  }}
+                >
+                  <Ionicons
+                    name="person-outline"
+                    size={19}
+                    color="white"
+                  />
+                </View>
+              </Pressable>
             ),
 
           })}
@@ -596,7 +636,44 @@ function HomeDrawer() {
         <Drawer.Screen
           name="TestScreen"
           component={TestScreen}
+          options={({ navigation }) => ({
+            headerShown: true,
+            headerTitle: t('Add Member'),
+            headerStyle: {
+              backgroundColor: '#1A1B41',
+            },
+            headerTintColor: 'white',
+            headerLeft: () => (
+              <Pressable
+                onPress={() => navigation.navigate('Stats')}
+                accessibilityRole="button"
+                accessibilityLabel={t('accountBack')}
+                hitSlop={10}
+                style={{ marginLeft: 5, marginRight: 20 }}
+              >
+                <Ionicons
+                  name="arrow-back"
+                  size={24}
+                  color="white"
+                />
+              </Pressable>
+            ),
+          })}
         />
+
+        {/*  Account Setup screen */}
+    <Drawer.Screen
+      name="AccountSetup"
+      component={AccountSetup}
+      options={{
+       headerShown: false,
+        headerTitle: t('accountSetupTitle'),
+        headerStyle: {
+        backgroundColor: '#1A1B41',
+       },
+        headerTintColor: 'white',
+  }}
+/>
 
       </Drawer.Navigator>
 
@@ -606,96 +683,10 @@ function HomeDrawer() {
 
 
 
-// HOME TABS
-
-
-function HomeTabs() {
-
-  const { t } = useTranslation();
-
-  return (
-
-    <Tabs.Navigator
-
-      screenOptions={({ route }) => ({
-
-        headerShown: false,
-
-        tabBarActiveTintColor: '#8b3dff',
-
-        tabBarInactiveTintColor: '#64748b',
-
-        tabBarStyle: {
-          height: 68,
-          paddingTop: 8,
-          paddingBottom: 8,
-          borderTopColor: '#e2e8f0',
-        },
-
-        tabBarLabelStyle: {
-          fontSize: 12,
-          fontWeight: '600',
-        },
-
-        tabBarIcon: ({ color, size }) => {
-
-          const icons = {
-            HomeMain: 'home-outline',
-            Profile: 'person-outline',
-            Settings: 'settings-outline',
-          };
-
-          return (
-            <Ionicons
-              name={icons[route.name]}
-              size={size}
-              color={color}
-            />
-          );
-
-        },
-
-      })}
-    >
-
-      <Tabs.Screen
-        name="HomeMain"
-        component={HomeScreen}
-
-        options={{
-          tabBarLabel: t('navHome'),
-        }}
-      />
-
-      <Tabs.Screen
-        name="Profile"
-        component={ProfileScreen}
-
-        options={{
-          tabBarLabel: t('navProfile'),
-        }}
-      />
-
-      <Tabs.Screen
-        name="Settings"
-        component={SettingsScreen}
-
-        options={{
-          tabBarLabel: t('navSettings'),
-        }}
-      />
-
-    </Tabs.Navigator>
-
-  );
-}
-
 
 
 // MAIN APP NAVIGATOR
-
-
-export default function AppNavigator() {
+  export default function AppNavigator() {
 
   return (
 
@@ -703,17 +694,27 @@ export default function AppNavigator() {
 
       <Stack.Navigator
 
-        initialRouteName="Onboarding"
+        // Open splash screen first
+        initialRouteName="Splash"
 
         screenOptions={{
           headerShown: true,
         }}
       >
 
+        {/*  Splash Screen */}
+
+        <Stack.Screen
+          name="Splash"
+          component={SplashScreen}
+          options={{
+            headerShown: false,
+          }}
+        />
+
         <Stack.Screen
           name="Onboarding"
           component={OnboardingScreen}
-
           options={{
             headerShown: false,
           }}
@@ -722,7 +723,6 @@ export default function AppNavigator() {
         <Stack.Screen
           name="Login"
           component={LoginScreen}
-
           options={{
             headerShown: false,
           }}
@@ -731,7 +731,6 @@ export default function AppNavigator() {
         <Stack.Screen
           name="Register"
           component={RegisterScreen}
-
           options={{
             headerShown: false,
           }}
@@ -740,7 +739,6 @@ export default function AppNavigator() {
         <Stack.Screen
           name="Home"
           component={HomeDrawer}
-
           options={{
             headerShown: false,
           }}
@@ -749,16 +747,6 @@ export default function AppNavigator() {
         <Stack.Screen
           name="Tutorial"
           component={TutorialScreen}
-
-          options={{
-            headerShown: false,
-          }}
-        />
-
-        <Stack.Screen
-          name="AccountSetup"
-          component={AccountSetup}
-
           options={{
             headerShown: false,
           }}

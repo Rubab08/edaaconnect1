@@ -1,12 +1,13 @@
 import { useAppTheme } from '../components/theme/ThemeManager';
 //import ThemeToggle from '../components/theme/ThemeToggle';
 import React, { useEffect, useState } from 'react';
-import { FlatList, KeyboardAvoidingView, Platform, Pressable } from 'react-native';
+import { FlatList, KeyboardAvoidingView, Platform } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { io } from 'socket.io-client';
 import { useUser } from '../components/providers/UserContext';
 import { useTranslation } from '../components/providers/LanguageContext';
+import PortfolioBottomTabs from '../components/navigation/PortfolioBottomTabs';
 import {
   Box,
   VStack,
@@ -269,6 +270,7 @@ export default function ChatScreen({ navigation }) {
           </Button>
         </HStack>
       </KeyboardAvoidingView>
+      <PortfolioBottomTabs navigation={navigation} />
     {/*<ThemeToggle />*/}
     </SafeAreaView>
   );

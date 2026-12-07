@@ -1,5 +1,3 @@
-
-import { useAppTheme } from '../components/theme/ThemeManager';
 import React, { useState, useEffect, useRef } from 'react';
 
 import {
@@ -7,14 +5,20 @@ import {
   Text,
   TextInput,
   TouchableOpacity,
-  FlatList,
+  StatusBar,
   StyleSheet,
   Alert,
   ScrollView,
 } from 'react-native';
 
-import { getRequest } from '../components/mainURL.js';
-import { postRequest } from '../components/mainURL.js';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import Ionicons from '@expo/vector-icons/Ionicons';
+
+import { useAppTheme } from '../components/theme/ThemeManager';
+import { useTranslation } from '../components/providers/LanguageContext';
+import PortfolioBottomTabs from '../components/navigation/PortfolioBottomTabs';
+
+import { getRequest, postRequest } from '../components/mainURL.js';
 
 import {
   GET_USERS,
@@ -23,15 +27,11 @@ import {
   SAVE_DEPARTMENT,
 } from '../components/EndPoints.js';
 
-import { useTranslation } from '../components/providers/LanguageContext';
-
-//  Gesture handling
 import {
   Gesture,
   GestureDetector,
 } from 'react-native-gesture-handler';
 
-// Animation
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
@@ -39,38 +39,29 @@ import Animated, {
   runOnJS,
   runOnUI,
 } from 'react-native-reanimated';
-import Ionicons from '@expo/vector-icons/Ionicons';
 
 
-
-//  REUSABLE SWIPEABLE COMPONENT
-
+// SWIPE TO DELETE COMPONENT
 
 const DELETE_BUTTON_WIDTH = 85;
 
-function SwipeableItem({
-  children,
-  onDelete,
-  backgroundColor,
-}) {
+function SwipeableItem({ children, onDelete, backgroundColor }) {
 
   const translateX = useSharedValue(0);
   const startX = useSharedValue(0);
   const itemWidth = useSharedValue(0);
   const isDeleting = useSharedValue(false);
 
-  //  Common delete function for both methods 
+  // Delete item with animation
   const deleteItem = () => {
     'worklet';
 
-    if (isDeleting.value || itemWidth.value <= 0) {
-      return;
-    }
+    if (isDeleting.value || itemWidth.value <= 0) return;
 
     isDeleting.value = true;
 
-    translateX.value = withTiming( // rather than quickly removal it'll apply smoothness
-      -itemWidth.value, //setiing its final position/ will remove the item untill its fully disappered to itd width
+    translateX.value = withTiming(
+      -itemWidth.value,
       { duration: 250 },
       (finished) => {
         if (finished) {
@@ -82,148 +73,107 @@ function SwipeableItem({
     );
   };
 
-  //  Detect horizontal finger movement
+  // Horizontal swipe gesture
   const swipeGesture = Gesture.Pan()
+    .activeOffsetX([-10, 10])
+    .failOffsetY([-15, 15])
 
-    // Activate only after horizontal movement
-    .activeOffsetX([-10, 10]) // to active horizontal swipe how mush finger o move -10 to left 10 to right
-
-    // Allow normal vertical scrolling
-    .failOffsetY([-15, 15]) //if not this it will intercept with the normal vertical scrolling
-
-    .onStart(() => {  //start  when gesture becomes active
-      startX.value = translateX.value; //save the current position of the item as starting point
+    .onStart(() => {
+      startX.value = translateX.value;
     })
 
-    .onUpdate((event) => { //executes repeatedly while the user is moving their finger
+    .onUpdate((event) => {
 
       if (isDeleting.value) return;
 
       translateX.value = Math.max(
-        -itemWidth.value, //card caanot move more than its width to left 
-        Math.min(
-        0,            // card cannot move to right more than 0
-          startX.value + event.translationX
-        )
+        -itemWidth.value,
+        Math.min(0, startX.value + event.translationX)
       );
-
     })
 
     .onEnd(() => {
 
       if (isDeleting.value) return;
 
-      // CASE 1: Full swipe
-      // Delete automatically after 65% swipe
+      // Full swipe: automatically delete
       if (
-        itemWidth.value > 0 && //make sure width of the card has been measured 
+        itemWidth.value > 0 &&
         translateX.value <= -itemWidth.value * 0.65
       ) {
-
         deleteItem();
-
       }
 
-      // CASE 2: Partial swipe
-      // Reveal delete button
+      // Partial swipe: show delete button
       else if (translateX.value < -40) {
-
         translateX.value = withTiming(
           -DELETE_BUTTON_WIDTH,
           { duration: 200 }
         );
-
       }
 
-      // CASE 3: Small swipe or swipe right
-      // Return to original position
+      // Small swipe: close card
       else {
-
-        translateX.value = withTiming(
-          0,
-          { duration: 200 }
-        );
-
+        translateX.value = withTiming(0, {
+          duration: 200,
+        });
       }
-
     })
 
     .onFinalize((event, success) => {
 
       if (!success && !isDeleting.value) {
-
         translateX.value = withTiming(
           translateX.value < -40
             ? -DELETE_BUTTON_WIDTH
             : 0
         );
-
       }
-
     });
 
-
-  //  Move the foreground card
+  // Move foreground card
   const animatedStyle = useAnimatedStyle(() => ({
-    transform: [
-      { translateX: translateX.value }
-    ],
+    transform: [{ translateX: translateX.value }],
   }));
 
-
-  //  Hide red background when card is closed
+  // Hide red background when card is closed
   const deleteBackgroundStyle = useAnimatedStyle(() => ({
     opacity: translateX.value < -1 ? 1 : 0,
   }));
 
-
   return (
     <View
       style={swipeStyles.container}
-
-      // Measure actual card width
       onLayout={(event) => {
-        itemWidth.value =
-          event.nativeEvent.layout.width; //will get actual width value of card
+        itemWidth.value = event.nativeEvent.layout.width;
       }}
     >
 
-      {/*  Absolute positioned red background */}
+      {/* DELETE BACKGROUND */}
       <Animated.View
         style={[
           swipeStyles.deleteBackground,
-          deleteBackgroundStyle, 
+          deleteBackgroundStyle,
         ]}
       >
-
-        {/* Press to delete */}
         <TouchableOpacity
           style={swipeStyles.deleteButton}
-          accessibilityRole="button"
-          accessibilityLabel="Delete item"
-
-          //  Execute delete function on UI thread
           onPress={() => runOnUI(deleteItem)()}
         >
-
           <Ionicons
             name="trash-outline"
             size={24}
-            color="#fff"
+            color="#FFFFFF"
           />
 
           <Text style={swipeStyles.deleteText}>
             Delete
           </Text>
-
         </TouchableOpacity>
-
       </Animated.View>
 
-
-      {/* Foreground card above red background */}
+      {/* FOREGROUND CARD */}
       <GestureDetector gesture={swipeGesture}>
-
         <Animated.View
           style={[
             swipeStyles.foreground,
@@ -231,69 +181,61 @@ function SwipeableItem({
             animatedStyle,
           ]}
         >
-
           {children}
-
         </Animated.View>
-
       </GestureDetector>
 
     </View>
-
   );
 }
 
 
+// MAIN SCREEN
 
-// MAIN TEST SCREEN
+export default function TestScreen({ navigation }) {
 
-
-export default function TestScreen() {
-
-  const { theme } = useAppTheme();
+  const { theme, mode } = useAppTheme();
   const { t } = useTranslation();
 
-  const styles = createStyles(theme);
+  // Theme-based icon color
+  const accent = mode === 'dark'
+    ? '#C4B5FD'
+    : '#6D28D9';
+
+  const styles = createStyles(theme, accent);
 
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
-  const [departmentName, setdepartmentName] =
-    useState('');
+  const [departmentName, setdepartmentName] = useState('');
 
   const [users, setUsers] = useState([]);
   const [department, setDepartment] = useState([]);
 
-  //generate id foreach user and department
+  // Generate unique local IDs
   const nextId = useRef(0);
 
-const assignUniqueIds = (data) => {
-  return data.map((item) => ({
-    ...item,
-    localId: nextId.current++,
-  }));
-};
-  
-  // FETCH USERS AND DEPARTMENTS
+  const assignUniqueIds = (data) => {
+    return data.map((item) => ({
+      ...item,
+      localId: nextId.current++,
+    }));
+  };
+
+
+  // FETCH DATA
 
   const loadScreenData = async () => {
-
     try {
 
       const usersData = await getRequest(GET_USERS);
       setUsers(assignUniqueIds(usersData));
-      
+
       const deptData = await getRequest(GET_DEPARTMENT);
       setDepartment(assignUniqueIds(deptData));
 
     } catch (error) {
-
-      console.error(
-        'Error fetching screen data:',
-        error
-      );
-
+      console.error('Error fetching screen data:', error);
     }
-
   };
 
 
@@ -305,7 +247,6 @@ const assignUniqueIds = (data) => {
       getRequest(GET_USERS),
       getRequest(GET_DEPARTMENT),
     ])
-
       .then(([usersData, deptData]) => {
 
         if (!isMounted) return;
@@ -315,12 +256,7 @@ const assignUniqueIds = (data) => {
       })
 
       .catch((error) => {
-
-        console.error(
-          'Error fetching screen data:',
-          error
-        );
-
+        console.error('Error fetching screen data:', error);
       });
 
     return () => {
@@ -330,17 +266,15 @@ const assignUniqueIds = (data) => {
   }, []);
 
 
-  // POST: SAVE USER
+  // SAVE USER
 
   const handleSaveUser = async () => {
 
     if (!name || !email) {
-
       Alert.alert(
         t('testError'),
         t('testEnterNameAndEmail')
       );
-
       return;
     }
 
@@ -379,7 +313,8 @@ const assignUniqueIds = (data) => {
 
   };
 
-  // POST: SAVE DEPARTMENT
+
+  // SAVE DEPARTMENT
 
   const handleSaveDepartment = async () => {
 
@@ -428,20 +363,19 @@ const assignUniqueIds = (data) => {
   };
 
 
-  
   // DELETE SELECTED USER
 
   const handleDeleteUser = (selectedUser) => {
 
-  setUsers((previousUsers) =>
-    previousUsers.filter(
-      (user) => user.localId !== selectedUser.localId
-    )
-  );
+    setUsers((previousUsers) =>
+      previousUsers.filter(
+        (user) => user.localId !== selectedUser.localId
+      )
+    );
+  };
 
-};
 
-  //  DELETE SELECTED DEPARTMENT
+  // DELETE SELECTED DEPARTMENT
 
   const handleDeleteDepartment = (selectedDepartment) => {
 
@@ -450,238 +384,367 @@ const assignUniqueIds = (data) => {
         (dept) => dept.localId !== selectedDepartment.localId
       )
     );
-
+    
   };
 
 
   return (
 
-    <ScrollView
+    //  Fix status bar background
+    <SafeAreaView
       style={styles.container}
-      keyboardShouldPersistTaps="handled"
+      edges={['top', 'bottom']}
     >
 
-      
-      {/* 1. USER ENTRY */}
-      
+      <StatusBar
+        barStyle={theme.statusBarStyle}
+        backgroundColor={theme.background}
+      />
 
-      <View style={styles.formSection}>
-
-        <Text style={styles.header}>
-          {t('testAddNewUser')}
-        </Text>
-
-        <TextInput
-          style={[
-            styles.input,
-            {
-              color: '#fff',
-              backgroundColor: theme.inputBackground,
-              borderColor: theme.inputBorder,
-            },
-          ]}
-          placeholderTextColor={theme.placeholder}
-          placeholder={t('testName')}
-          value={name}
-          onChangeText={setName}
-        />
-
-        <TextInput
-          style={[
-            styles.input,
-            {
-              color: '#fff',
-              backgroundColor: theme.inputBackground,
-              borderColor: theme.inputBorder,
-            },
-          ]}
-          placeholderTextColor={theme.placeholder}
-          placeholder={t('testEmail')}
-          value={email}
-          onChangeText={setEmail}
-          keyboardType="email-address"
-        />
-
-        <TouchableOpacity
-          style={styles.button}
-          onPress={handleSaveUser}
-        >
-
-          <Text style={styles.buttonText}>
-            {t('testSaveUser')}
-          </Text>
-
-        </TouchableOpacity>
-
-      </View>
-
-      {/* 2. DEPARTMENT ENTRY */}
-      
-
-      <View style={styles.formSection}>
-
-        <Text style={styles.header}>
-          {t('testAddNewDepartment')}
-        </Text>
-
-        <TextInput
-          style={[
-            styles.input,
-            {
-              color: '#fff',
-              backgroundColor: theme.inputBackground,
-              borderColor: theme.inputBorder,
-            },
-          ]}
-          placeholderTextColor={theme.placeholder}
-          placeholder={t('testDepartmentNameExample')}
-          value={departmentName}
-          onChangeText={setdepartmentName}
-        />
-
-        <TouchableOpacity
-          style={styles.button}
-          onPress={handleSaveDepartment}
-        >
-
-          <Text style={styles.buttonText}>
-            {t('testSaveDepartment')}
-          </Text>
-
-        </TouchableOpacity>
-
-      </View>
-
-
-      {/* 3. REFRESH ALL DATA */}
-     
-
-      <TouchableOpacity
-        style={styles.refreshButton}
-        onPress={loadScreenData}
+      <ScrollView
+        style={{ flex: 1 }}
+        contentContainerStyle={styles.content}
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
       >
 
-        <Text style={styles.buttonText}>
-          {t('testRefreshAllData')}
-        </Text>
+        {/* ADD NEW USER SECTION */}
 
-      </TouchableOpacity>
+        <View style={styles.formSection}>
 
+          {/* Heading with icon */}
+          <View style={styles.headingRow}>
 
-      
-      {/* 4. SAVED USERS LIST */}
-      
-
-      <Text style={styles.subHeader}>
-        {t('testSavedUsers')}
-      </Text>
-
-      <FlatList
-
-        scrollEnabled={false}
-        data={users}
-
-        //  Stable key instead of index
-        keyExtractor={(item) => String(item.localId)}
-
-        renderItem={({ item }) => (
-
-          //  Swipeable wrapper for each user
-          <SwipeableItem
-            backgroundColor={theme.background}
-            onDelete={() => handleDeleteUser(item)}
-          >
-
-            <View style={styles.card}>
-
-              <Text style={styles.text}>
-                {t('testNameLabel')} {item.Name}
-              </Text>
-
-              <Text style={styles.text}>
-                {t('testEmailLabel')} {item.Email}
-              </Text>
-
+            <View style={styles.iconBox}>
+              <Ionicons
+                name="person-add-outline"
+                size={22}
+                color={accent}
+              />
             </View>
 
-          </SwipeableItem>
+            <Text style={styles.header}>
+              {t('testAddNewUser')}
+            </Text>
 
-        )}
+          </View>
 
-        ListEmptyComponent={
+
+          {/* Name input with icon */}
+          <View style={styles.inputRow}>
+
+            <Ionicons
+              name="person-outline"
+              size={20}
+              color={accent}
+            />
+
+            <TextInput
+              style={styles.input}
+              placeholder={t('testName')}
+              placeholderTextColor={theme.placeholder}
+              value={name}
+              onChangeText={setName}
+            />
+
+          </View>
+
+
+          {/* Email input with icon */}
+          <View style={styles.inputRow}>
+
+            <Ionicons
+              name="mail-outline"
+              size={20}
+              color={accent}
+            />
+
+            <TextInput
+              style={styles.input}
+              placeholder={t('testEmail')}
+              placeholderTextColor={theme.placeholder}
+              value={email}
+              onChangeText={setEmail}
+              keyboardType="email-address"
+              autoCapitalize="none"
+            />
+
+          </View>
+
+
+          {/*  Save user button */}
+          <TouchableOpacity
+            style={styles.button}
+            onPress={handleSaveUser}
+          >
+
+            <Ionicons
+              name="add-outline"
+              size={20}
+              color="#FFFFFF"
+            />
+
+            <Text style={styles.buttonText}>
+              {t('testSaveUser')}
+            </Text>
+
+          </TouchableOpacity>
+
+        </View>
+
+
+        {/* ADD NEW DEPARTMENT SECTION */}
+
+        <View style={styles.formSection}>
+
+          <View style={styles.headingRow}>
+
+            <View style={styles.iconBox}>
+              <Ionicons
+                name="business-outline"
+                size={22}
+                color={accent}
+              />
+            </View>
+
+            <Text style={styles.header}>
+              {t('testAddNewDepartment')}
+            </Text>
+
+          </View>
+
+
+          {/* Department input with icon */}
+          <View style={styles.inputRow}>
+
+            <Ionicons
+              name="layers-outline"
+              size={20}
+              color={accent}
+            />
+
+            <TextInput
+              style={styles.input}
+              placeholder={t('testDepartmentNameExample')}
+              placeholderTextColor={theme.placeholder}
+              value={departmentName}
+              onChangeText={setdepartmentName}
+            />
+
+          </View>
+
+
+          {/* SAVE DEPARTMENT BUTTON */}
+          <TouchableOpacity
+            style={styles.button}
+            onPress={handleSaveDepartment}
+          >
+
+            <Ionicons
+              name="add-outline"
+              size={20}
+              color="#FFFFFF"
+            />
+
+            <Text style={styles.buttonText}>
+              {t('testSaveDepartment')}
+            </Text>
+
+          </TouchableOpacity>
+
+        </View>
+
+
+        {/*  OUTLINED REFRESH BUTTON */}
+
+        <TouchableOpacity
+          style={styles.refreshButton}
+          onPress={loadScreenData}
+        >
+
+          <Ionicons
+            name="refresh-outline"
+            size={20}
+            color={accent}
+          />
+
+          <Text style={styles.refreshText}>
+            {t('testRefreshAllData')}
+          </Text>
+
+        </TouchableOpacity>
+
+
+        {/* SAVED USERS */}
+
+        <View style={styles.listHeading}>
+
+          <Text style={styles.subHeader}>
+            {t('testSavedUsers')}
+          </Text>
+
+          <Ionicons
+            name="people-outline"
+            size={22}
+            color={accent}
+          />
+
+        </View>
+
+
+        {users.length === 0 && (
           <Text style={styles.emptyText}>
             {t('testNoUsersFound')}
           </Text>
-        }
+        )}
 
-      />
 
-      {/* 5. SAVED DEPARTMENTS LIST */}
+        {users.map((item) => {
 
-      <Text style={styles.subHeader}>
-        {t('testSavedDepartment')}
-      </Text>
+          const userName = String(
+            item.Name || item.name || ''
+          ).trim();
 
-      <FlatList
-        scrollEnabled={false}
-        data={department}
+          const userEmail = String(
+            item.Email || item.email || ''
+          );
 
-        keyExtractor={(item) =>
-          String(item.localId)
-        }
+          return (
 
-        renderItem={({ item }) => (
+            <SwipeableItem
+              key={item.localId}
+              backgroundColor={theme.background}
+              onDelete={() => handleDeleteUser(item)}
+            >
 
-          
+              <View style={styles.card}>
+
+                {/*  Circular avatar */}
+                <View style={styles.avatar}>
+
+                  <Text style={styles.avatarText}>
+                    {(userName || userEmail)
+                      .charAt(0)
+                      .toUpperCase()}
+                  </Text>
+
+                </View>
+
+
+                {/* User information */}
+                <View style={styles.cardDetails}>
+
+                  <Text style={styles.text}>
+                    {userName || '—'}
+                  </Text>
+
+                  <Text style={styles.secondaryText}>
+                    {userEmail}
+                  </Text>
+
+                </View>
+
+
+                {/* Swipe indicator */}
+                <Ionicons
+                  name="chevron-back-outline"
+                  size={18}
+                  color={accent}
+                />
+
+              </View>
+
+            </SwipeableItem>
+
+          );
+        })}
+
+        {/* SAVED DEPARTMENTS */}
+
+        <View style={styles.listHeading}>
+
+          <Text style={styles.subHeader}>
+            {t('testSavedDepartment')}
+          </Text>
+
+          <Ionicons
+            name="business-outline"
+            size={22}
+            color={accent}
+          />
+
+        </View>
+
+
+        {department.length === 0 && (
+          <Text style={styles.emptyText}>
+            {t('testNoDepartmentFound')}
+          </Text>
+        )}
+
+
+        {department.map((item) => (
+
           <SwipeableItem
+            key={item.localId}
             backgroundColor={theme.background}
-            onDelete={() =>
-              handleDeleteDepartment(item)
-            }
+            onDelete={() => handleDeleteDepartment(item)}
           >
 
             <View style={styles.card}>
 
-              <Text style={styles.text}>
-                {t('testNameLabel')} {item.departmentName}
-              </Text>
+              {/*  Department icon */}
+              <View style={styles.iconBox}>
+
+                <Ionicons
+                  name="business-outline"
+                  size={21}
+                  color={accent}
+                />
+
+              </View>
+
+              <View style={styles.cardDetails}>
+
+                <Text style={styles.text}>
+                  {item.departmentName}
+                </Text>
+
+              </View>
+
+
+              <Ionicons
+                name="chevron-back-outline"
+                size={18}
+                color={accent}
+              />
 
             </View>
 
           </SwipeableItem>
 
-        )}
+        ))}
 
-        ListEmptyComponent={
-          <Text style={styles.emptyText}>
-            {t('testNoDepartmentFound')}
-          </Text>
-        }
+      </ScrollView>
 
-      />
+      <PortfolioBottomTabs navigation={navigation} />
 
-      <View style={{ height: 60 }} />
-
-    </ScrollView>
-
+    </SafeAreaView>
   );
 }
 
 
-
-//  CORRECTED SWIPEABLE STYLES
-
+// SWIPEABLE COMPONENT STYLES
 
 const swipeStyles = StyleSheet.create({
 
   container: {
     width: '100%',
     overflow: 'hidden',
-    borderRadius: 8,
+    borderRadius: 12,
     marginBottom: 10,
   },
 
-  
   deleteBackground: {
     position: 'absolute',
     top: 0,
@@ -693,7 +756,6 @@ const swipeStyles = StyleSheet.create({
     justifyContent: 'flex-end',
   },
 
-  //  Removed height: '100%'
   deleteButton: {
     width: DELETE_BUTTON_WIDTH,
     alignSelf: 'stretch',
@@ -702,13 +764,13 @@ const swipeStyles = StyleSheet.create({
   },
 
   deleteText: {
-    color: '#fff',
+    color: '#FFFFFF',
     fontSize: 12,
     fontWeight: 'bold',
     marginTop: 4,
   },
 
-  //  Keep actual card above red background
+
   foreground: {
     width: '100%',
     zIndex: 1,
@@ -717,90 +779,171 @@ const swipeStyles = StyleSheet.create({
 });
 
 
+//  MODERN MINIMAL UI STYLES
 
-//  THEME STYLES
+const createStyles = (theme, accent) =>
+  StyleSheet.create({
 
+    container: {
+      flex: 1,
+      backgroundColor: theme.background,
+    },
 
-const createStyles = (theme) => StyleSheet.create({
+    content: {
+      padding: 16,
+      paddingBottom: 30,
+    },
 
-  container: {
-    flex: 1,
-    padding: 20,
-    backgroundColor: theme.background,
-    marginTop: 40,
-  },
+    // Separate form containers
+    formSection: {
+      backgroundColor: theme.surface || theme.background,
+      borderRadius: 16,
+      padding: 16,
+      marginBottom: 16,
+    },
 
-  formSection: {
-    marginBottom: 30,
-    paddingBottom: 20,
-    borderBottomWidth: 1,
-    borderBottomColor: theme.border,
-  },
+    // Heading with icon
+    headingRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 10,
+      marginBottom: 16,
+    },
 
-  header: {
-    fontSize: theme.fonts.sizes.large,
-    fontWeight: theme.fonts.weights.bold,
-    marginBottom: 15,
-    color: theme.text,
-  },
+    iconBox: {
+      width: 38,
+      height: 38,
+      borderRadius: 10,
+      backgroundColor: theme.inputBackground,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
 
-  subHeader: {
-    fontSize: theme.fonts.sizes.large,
-    fontWeight: theme.fonts.weights.bold,
-    marginTop: 20,
-    marginBottom: 10,
-    color: theme.text,
-  },
+    header: {
+      flex: 1,
+      fontSize: theme.fonts.sizes.large,
+      fontWeight: '600',
+      color: theme.text,
+    },
 
-  input: {
-    backgroundColor: theme.surface,
-    padding: 15,
-    borderRadius: 8,
-    marginBottom: 10,
-    borderWidth: 1,
-    borderColor: theme.border,
-  },
+    listHeading: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      marginTop: 24,
+      marginBottom: 12,
+    },
 
-  button: {
-    backgroundColor: theme.accent,
-    padding: 15,
-    borderRadius: 8,
-    alignItems: 'center',
-    marginTop: 5,
-  },
+    subHeader: {
+      fontSize: theme.fonts.sizes.large,
+      fontWeight: '600',
+      color: theme.text,
+    },
 
-  refreshButton: {
-    backgroundColor: theme.accent,
-    padding: 15,
-    borderRadius: 8,
-    alignItems: 'center',
-    marginVertical: 10,
-  },
+    // Input container without focus borders
+    inputRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 10,
+      backgroundColor: theme.inputBackground,
+      borderRadius: 10,
+      paddingHorizontal: 12,
+      minHeight: 48,
+      marginBottom: 10,
+    },
 
-  buttonText: {
-    color: theme.text,
-    fontWeight: theme.fonts.weights.bold,
-    fontSize: theme.fonts.sizes.large,
-  },
+    input: {
+      flex: 1,
+      minHeight: 48,
+      color: theme.text,
+      fontSize: theme.fonts.sizes.medium,
+    },
 
-  // CHANGED: Corrected card layout
-  card: {
-    width: '100%',
-    backgroundColor: theme.surface || theme.background,
-    padding: 15,
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: theme.border,
-  },
+    // Slim save button
+    button: {
+      backgroundColor: theme.accent,
+      minHeight: 48,
+      borderRadius: 10,
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: 8,
+      marginTop: 4,
+      paddingHorizontal: 10,
+    },
 
-  text: {
-    fontSize: theme.fonts.sizes.large,
-    color: '#fff',
-  },
+    buttonText: {
+      color: '#FFFFFF',
+      fontWeight: '600',
+      fontSize: theme.fonts.sizes.medium,
+    },
 
-  emptyText: {
-    color: theme.accent,
-    fontStyle: 'italic',
-  },
+    // Outlined refresh button
+    refreshButton: {
+      minHeight: 48,
+      borderWidth: 1,
+      borderColor: accent,
+      borderRadius: 10,
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: 8,
+    },
 
-});
+    refreshText: {
+      color: accent,
+      fontWeight: '600',
+      fontSize: theme.fonts.sizes.medium,
+    },
+
+    // User and department cards
+    card: {
+      width: '100%',
+      backgroundColor:
+        theme.surface || theme.surfaceAlt || theme.background,
+      padding: 12,
+      borderRadius: 12,
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 12,
+    },
+
+    // Circular avatar
+    avatar: {
+      width: 42,
+      height: 42,
+      borderRadius: 21,
+      backgroundColor: theme.inputBackground,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+
+    avatarText: {
+      color: accent,
+      fontSize: 18,
+      fontWeight: '600',
+    },
+
+    cardDetails: {
+      flex: 1,
+      minWidth: 0,
+    },
+
+    text: {
+      fontSize: theme.fonts.sizes.medium,
+      fontWeight: '600',
+      color: theme.text,
+    },
+
+    secondaryText: {
+      fontSize: 13,
+      color: theme.placeholder,
+      marginTop: 4,
+    },
+
+    emptyText: {
+      color: theme.text,
+      fontStyle: 'italic',
+    },
+
+  });

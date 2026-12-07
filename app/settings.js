@@ -69,6 +69,10 @@ export default function SettingsScreen() {
 
           <Text
             style={{
+              position: 'absolute',
+              left: 0,
+              right: 0,
+              textAlign: 'center',
               color: theme.text,
               fontSize: theme.fonts.sizes.large,
               fontWeight: theme.fonts.weights.bold,
@@ -122,7 +126,7 @@ const styles = StyleSheet.create({
 
   header: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
+    justifyContent: 'flex-end',
     alignItems: 'center',
     marginBottom: 30,
   },

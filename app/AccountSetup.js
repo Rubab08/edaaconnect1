@@ -103,7 +103,19 @@ export default function AccountSetup({ navigation }) {
 
       Alert.alert(
         t('accountReviewComplete'),
-        t('accountDetailsReady')
+        t('accountDetailsReady'),
+        [
+          {
+            text: 'OK',
+            onPress: () => {
+              navigation.getParent().reset({
+                index: 0,
+                routes: [{ name: 'Login' }],
+              });
+            },
+          },
+        ],
+        { cancelable: false }
       );
 
     } catch (error) {
@@ -131,7 +143,7 @@ export default function AccountSetup({ navigation }) {
 
       <KeyboardAvoidingView
         style={{ flex: 1 }}
-       behavior={Platform.OS === 'ios' ? '': 'height'}
+       behavior={Platform.OS === 'ios' ? 'padding': 'height'}
         keyboardVerticalOffset={0}
       >
 

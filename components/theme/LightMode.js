@@ -15,10 +15,10 @@ export const LightMode = {
   navBackground: '#ffffff',
 
   
-  onboardingBackground: '#f8fafc',
-  onboardingTitle: '#0f172a',
+  onboardingBackground: '#0B2044',
+  onboardingTitle: '#ffffff',
 
-  languageText: '#0f172a',
+  languageText: '#ffffff',
 
   loginButton: '#8124ee',
   loginButtonText: '#ffffff',
@@ -26,8 +26,8 @@ export const LightMode = {
   registerButton: '#3c30b7',
   registerButtonText: '#ffffff',
 
-  footerBorder: '#cbd5e1',
-  copyrightText: '#475569',
+  footerBorder: 'rgba(255,255,255,0.65)',
+  copyrightText: '#ffffff',
 
   statusBarStyle: 'dark-content',
   fonts: FontManager

@@ -1,15 +1,36 @@
 import { useAppTheme } from '../components/theme/ThemeManager';
-//import ThemeToggle from '../components/theme/ThemeToggle';
 import React, { useState, useEffect } from 'react';
-import { Alert, View, Text, ScrollView, TouchableOpacity, ActivityIndicator } from 'react-native';
+
+import {
+  View,
+  Text,
+  ScrollView,
+  TouchableOpacity,
+  ActivityIndicator,
+  Pressable,
+} from 'react-native';
+
+import Animated, {
+  FadeIn,
+  FadeOut,
+} from 'react-native-reanimated';
+
+import LottieView from 'lottie-react-native';
+
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useIsFocused } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
-import { VictoryPie, LineSegment} from 'victory-native';
+import { VictoryPie, LineSegment } from 'victory-native';
+
 import { getRequest } from '../components/mainURL.js';
 import { Formik } from 'formik';
 import { GET_PORTFOLIO_STATS } from '../components/EndPoints.js';
 import { useTranslation } from '../components/providers/LanguageContext';
-   import {
+import { useLoading } from '../components/providers/LoadingContext';
+
+import PortfolioBottomTabs from '../components/navigation/PortfolioBottomTabs';
+
+import {
   Modal,
   ModalBackdrop,
   ModalContent,
@@ -25,526 +46,1301 @@ import { useTranslation } from '../components/providers/LanguageContext';
   HStack,
   VStack,
   Box,
-   Icon,
-   CloseIcon,
-  Text as GluestackText
+  Icon,
+  CloseIcon,
+  Text as GluestackText,
 } from '@gluestack-ui/themed';
 
+
 const App = ({ navigation }) => {
+
   const { theme } = useAppTheme();
   const { t } = useTranslation();
+
+  const isFocused = useIsFocused();
+
+  const { setIsLoading: setGlobalLoading } = useLoading();
+
   const [chartData, setChartData] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [chartError, setChartError] = useState(null);
-  
+
   const [isDataVisible, setIsDataVisible] = useState(true);
   const [isBalanceVisible, setIsBalanceVisible] = useState(true);
   const [showModal, setShowModal] = useState(false);
 
+
+  // STOP GLOBAL LOADING
+
   useEffect(() => {
+
+    setGlobalLoading(false);
+
+  }, [setGlobalLoading]);
+
+
+  // FETCH PIE CHART DATA
+
+  useEffect(() => {
+
     const fetchChartData = async () => {
+
       try {
+
         const response = await getRequest(GET_PORTFOLIO_STATS);
-        
+
         const formattedData = response.map(item => ({
-          x: item.label, 
-          y: parseFloat(item.value) 
+          x: item.label,
+          y: parseFloat(item.value),
         }));
-        
+
         setChartData(formattedData);
+
       } catch (error) {
-        console.error("Failed to fetch pie chart data:", error);
-        setChartError(error instanceof Error ? error.message : String(error));
+
+        console.error(
+          'Failed to fetch pie chart data:',
+          error
+        );
+
+        setChartError(
+          error instanceof Error
+            ? error.message
+            : String(error)
+        );
+
       } finally {
+
         setIsLoading(false);
+
       }
+
     };
 
     fetchChartData();
+
   }, []);
 
+
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: theme.background }}
-    edges={['right', 'left','bottom']}
+
+    <SafeAreaView
+      style={{
+        flex: 1,
+        backgroundColor: theme.background,
+      }}
+      edges={['right', 'left', 'bottom']}
     >
-      <ScrollView contentContainerStyle={{ paddingBottom: 80 }}>
-        
-        {/* Total Balance Card */}
-        <View style={{ backgroundColor: theme.accent, marginHorizontal: 16, borderRadius: 20, padding: 20, marginTop: 10 }}>
-          <Text style={{ color: theme.text, fontSize: theme.fonts.sizes.large, fontWeight: theme.fonts.weights.bold }}>
-            {isBalanceVisible ? '֏2,340.00' : '••••••••'}
-          </Text>
-          <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 5 }}>
-            <Ionicons name="information-circle-outline" size={14} color={theme.muted} />
-            <Text style={{ color: theme.muted, fontSize: theme.fonts.sizes.medium, marginLeft: 5 }}>{t('statsTotalBalance')}</Text>
-            <TouchableOpacity
-              onPress={() => setIsBalanceVisible(visible => !visible)}
-              
-              
+
+      <ScrollView
+        style={{ flex: 1 }}
+        contentContainerStyle={{
+          paddingBottom: 20,
+        }}
+      >
+
+        {/* TOTAL BALANCE CARD */}
+
+        <View
+          style={{
+            backgroundColor: theme.accent,
+            marginHorizontal: 16,
+            borderRadius: 20,
+            padding: 20,
+            marginTop: 10,
+          }}
+        >
+
+          <View
+            style={{
+              flexDirection: 'row',
+              direction: 'ltr',
+              alignItems: 'center',
+            }}
+          >
+
+            <Text
+              style={{
+                color: theme.text,
+                fontSize: theme.fonts.sizes.large,
+                fontWeight: theme.fonts.weights.bold,
+              }}
             >
+              {isBalanceVisible ? '﷼' : '••••••••'}
+            </Text>
+
+            {isBalanceVisible && (
+
+              <Text
+                style={{
+                  color: theme.text,
+                  fontSize: theme.fonts.sizes.large,
+                  fontWeight: theme.fonts.weights.bold,
+                  marginLeft: 6,
+                }}
+              >
+                2,340.00
+              </Text>
+
+            )}
+
+          </View>
+
+
+          {/* TOTAL BALANCE HEADING */}
+
+          <View
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              marginTop: 5,
+            }}
+          >
+
+            <Ionicons
+              name="information-circle-outline"
+              size={14}
+              color={theme.muted}
+            />
+
+            <Text
+              style={{
+                color: theme.muted,
+                fontSize: theme.fonts.sizes.medium,
+                marginLeft: 5,
+              }}
+            >
+              {t('statsTotalBalance')}
+            </Text>
+
+
+            {/* BALANCE VISIBILITY */}
+
+            <TouchableOpacity
+              onPress={() =>
+                setIsBalanceVisible(prev => !prev)
+              }
+            >
+
               <Ionicons
-                name={isBalanceVisible ? "eye-outline" : "eye-off-outline"}
+                name={
+                  isBalanceVisible
+                    ? 'eye-outline'
+                    : 'eye-off-outline'
+                }
                 size={16}
                 color={theme.muted}
                 style={{ marginLeft: 10 }}
               />
+
             </TouchableOpacity>
+
           </View>
-          
-
-          <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 25 }}>
-            <TouchableOpacity
-            onPress={() => setShowModal(true)}
-            style={{ 
-             backgroundColor: theme.danger,
-             paddingVertical: 12,
-             paddingHorizontal: 30,
-             borderRadius: 8,
-             flex: 1,
-             marginRight: 10,
-             alignItems: 'center' 
 
 
+          {/* DEPOSIT AND WITHDRAW BUTTONS */}
+
+          <View
+            style={{
+              flexDirection: 'row',
+              justifyContent: 'space-between',
+              marginTop: 25,
             }}
-          > 
-            <Text style={{ color: theme.text, fontWeight: theme.fonts.weights.bold, fontSize: theme.fonts.sizes.medium }}>{t('statsDeposit')}</Text>
-          </TouchableOpacity>
+          >
 
-          <TouchableOpacity style={{ backgroundColor: theme.danger, paddingVertical: 12, paddingHorizontal: 30, borderRadius: 8, flex: 1, marginLeft: 10, alignItems: 'center' }}>
-            <Text style={{ color: theme.text, fontWeight: theme.fonts.weights.bold, fontSize: theme.fonts.sizes.medium }}>{t('statsWithdraw')}</Text>
+            {/* DEPOSIT BUTTON */}
+
+            <TouchableOpacity
+              onPress={() => setShowModal(true)}
+              style={{
+                backgroundColor: theme.danger,
+                paddingVertical: 12,
+                paddingHorizontal: 30,
+                borderRadius: 8,
+                flex: 1,
+                marginRight: 10,
+                alignItems: 'center',
+                borderColor: '#FFFFFF',
+                borderWidth: 1,
+              }}
+            >
+
+              <Text
+                style={{
+                  color: theme.text,
+                  fontWeight: theme.fonts.weights.bold,
+                  fontSize: theme.fonts.sizes.medium,
+                }}
+              >
+                {t('statsDeposit')}
+              </Text>
+
             </TouchableOpacity>
+
+
+            {/* WITHDRAW BUTTON */}
+
+            <TouchableOpacity
+              style={{
+                backgroundColor: theme.danger,
+                paddingVertical: 12,
+                paddingHorizontal: 30,
+                borderRadius: 8,
+                flex: 1,
+                marginLeft: 10,
+                alignItems: 'center',
+                borderColor: '#FFFFFF',
+                borderWidth: 1,
+              }}
+            >
+
+              <Text
+                style={{
+                  color: theme.text,
+                  fontWeight: theme.fonts.weights.bold,
+                  fontSize: theme.fonts.sizes.medium,
+                }}
+              >
+                {t('statsWithdraw')}
+              </Text>
+
+            </TouchableOpacity>
+
           </View>
+
         </View>
 
-        {/* Chart Section */}
-        <View style={{ paddingHorizontal: 20, marginTop: 30 }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-            <Text style={{ color: theme.text, fontSize: theme.fonts.sizes.large, fontWeight: theme.fonts.weights.semibold }}>{t('statsCashHolding')}</Text>
-            
-            <TouchableOpacity onPress={() => setIsDataVisible(!isDataVisible)}>
-              <Ionicons 
-                name={isDataVisible ? "eye-outline" : "eye-off-outline"} 
-                size={18} 
+
+        {/* CHART SECTION */}
+
+        <View
+          style={{
+            paddingHorizontal: 20,
+            marginTop: 15,
+          }}
+        >
+
+          {/* CASH | HOLDING HEADING */}
+
+          <View
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+            }}
+          >
+
+            <Text
+              style={{
+                color: theme.text,
+                fontSize: theme.fonts.sizes.large,
+                fontWeight: theme.fonts.weights.semibold,
+              }}
+            >
+              {t('statsCashHolding')}
+            </Text>
+
+
+            {/* INVISIBLE PRESSABLE EYE ICON BOX */}
+
+            <TouchableOpacity
+              onPress={() => setIsDataVisible(prev => !prev)}
+              activeOpacity={1}
+              accessibilityRole="button"
+              accessibilityLabel={
+                isDataVisible
+                  ? 'Hide chart'
+                  : t('statsShowChart')
+              }
+              style={{
+                width: 44,
+                height: 44,
+                backgroundColor: theme.background,
+                alignItems: 'center',
+                justifyContent: 'center',
+                marginLeft: 2,
+              }}
+            >
+
+              <Ionicons
+                name={
+                  isDataVisible
+                    ? 'eye-outline'
+                    : 'eye-off-outline'
+                }
+                size={18}
                 color={theme.text}
-                style={{ marginLeft: 10 }} 
               />
+
             </TouchableOpacity>
+
           </View>
-          
-          <View style={{ alignItems: 'center', marginVertical: 20, minHeight: 220, justifyContent: 'center' }}>
-             {isLoading ? (
-               <ActivityIndicator size="large" color={theme.accent} />
-             ) : chartError ? (
-               <Text style={{ color: theme.danger, textAlign: 'center' }}>
-                 {chartError}
-               </Text>
-             ) : isDataVisible ? (
-               <VictoryPie
-                 data={chartData}
-                 animate={{ duration: 500 }}
-                 colorScale={["#D8B4FF", "#8A2BE2"]}
-                 labels={({ datum }) => `${datum.x}, ${datum.y}%`}
-                 
-                 
-                 labelIndicator={
-                   <LineSegment style={{ stroke: theme.text, strokeWidth: 1, opacity: 0.5 }} />
-                 }
-                 labelIndicatorInnerOffset={10}
-                 labelIndicatorOuterOffset={10}
-                 
-                 labelPosition="centroid"
-                 labelPlacement="vertical"
-                 
-                 
-                 labelRadius={({ innerRadius }) => innerRadius + 120 }
-                 
-                
-                 padding={{ top: 70, bottom: 70, left: 100, right: 100 }}
-                 
-                 style={{
-                   labels: { 
-                     fill: theme.text, 
-                     fontSize: theme.fonts.sizes.medium,
-                     fontWeight: theme.fonts.weights.bold
-                   }
-                 }}
-                 width={400}
-                 height={400}
-               />
-             ) : (
-              //hidden chart
-               <View style={{ width: 220, height: 220, borderRadius: 110, backgroundColor: 'rgba(255,255,255,0.02)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.05)' }} />
-             )}
+
+
+          {/* PIE CHART CONTAINER */}
+
+          <View
+            style={{
+              alignItems: 'center',
+              marginVertical: 0,
+              height: 300,
+              justifyContent: 'center',
+              position: 'relative',
+            }}
+          >
+
+            {isLoading ? (
+
+              // CHART LOADING
+
+              <ActivityIndicator
+                size="large"
+                color={theme.accent}
+              />
+
+            ) : chartError ? (
+
+              // CHART ERROR
+
+              <Text
+                style={{
+                  color: theme.danger,
+                  textAlign: 'center',
+                }}
+              >
+                {chartError}
+              </Text>
+
+            ) : isDataVisible ? (
+
+              // VISIBLE CHART WITH FADE ANIMATION
+
+              <Animated.View
+
+                key="visibleChart"
+
+                entering={FadeIn.duration(1300)}
+
+                exiting={FadeOut.duration(800)}
+
+                style={{
+                  position: 'absolute',
+                  width: 400,
+                  height: 300,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
+              >
+
+                <VictoryPie
+
+                  data={chartData}
+
+                  colorScale={[
+                    '#D8B4FF',
+                    '#8A2BE2',
+                  ]}
+
+                  labels={({ datum }) =>
+                    `${datum.x}, ${datum.y}%`
+                  }
+
+                  labelIndicator={
+                    <LineSegment
+                      style={{
+                        stroke: theme.text,
+                        strokeWidth: 1,
+                        opacity: 0.5,
+                      }}
+                    />
+                  }
+
+                  labelIndicatorInnerOffset={10}
+
+                  labelIndicatorOuterOffset={10}
+
+                  labelPosition="centroid"
+
+                  labelPlacement="vertical"
+
+                  labelRadius={({ innerRadius }) =>
+                    innerRadius + 120
+                  }
+
+                  padding={{
+                    top: 20,
+                    bottom: 20,
+                    left: 100,
+                    right: 100,
+                  }}
+
+                  style={{
+                    labels: {
+                      fill: theme.text,
+                      fontSize: theme.fonts.sizes.medium,
+                      fontWeight: theme.fonts.weights.bold,
+                    },
+                  }}
+
+                  width={400}
+
+                  height={300}
+
+                />
+
+              </Animated.View>
+
+            ) : (
+
+              // HIDDEN CHART WITH FADE ANIMATION
+
+              <Animated.View
+
+                key="hiddenChart"
+
+                entering={FadeIn.duration(1300)}
+
+                exiting={FadeOut.duration(800)}
+
+                style={{
+                  position: 'absolute',
+                  width: 400,
+                  height: 300,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
+              >
+
+                {/* LOTTIE LIQUID ANIMATION */}
+
+                {isFocused && (
+
+                  <View
+                    pointerEvents="none"
+                    style={{
+                      position: 'absolute',
+                      width: 260,
+                      height: 260,
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                    }}
+                  >
+
+                    <LottieView
+
+                      source={require('../assets/animation/blob.json')}
+
+                      autoPlay
+
+                      loop
+                      opacity={0.45}
+
+                      speed={0.8}
+
+                      colorFilters={[
+                        {
+                          keypath: '**',
+                          color: theme.accent,
+                        },
+                      ]}
+
+                      style={{
+                        width: 260,
+                        height: 260,
+                      }}
+
+                    />
+
+                  </View>
+
+                )}
+
+
+                {/* SHOW CHART BUTTON */}
+
+                <Pressable
+
+                  onPress={() => setIsDataVisible(true)}
+
+                  accessibilityRole="button"
+
+                  accessibilityLabel={t('statsShowChart')}
+
+                  style={{
+                    width: 180,
+                    height: 180,
+                    borderRadius: 90,
+                    backgroundColor: theme.surface,
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    paddingHorizontal: 24,
+
+                    shadowColor: theme.accent,
+
+                    shadowOffset: {
+                      width: 0,
+                      height: 0,
+                    },
+
+                    shadowOpacity: 0.45,
+
+                    shadowRadius: 16,
+
+                    elevation: 8,
+                  }}
+                >
+
+                  <Text
+                    style={{
+                      color: theme.accent,
+                      fontSize: theme.fonts.sizes.medium,
+                      fontWeight: theme.fonts.weights.semibold,
+                      textAlign: 'center',
+                    }}
+                  >
+                    {t('statsShowChart')}
+                  </Text>
+
+                </Pressable>
+
+              </Animated.View>
+
+            )}
+
           </View>
+
         </View>
 
-        {/* Stats Cards */}
-        <View style={{ paddingHorizontal: 20 }}>
-          <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 15 }}>
-            {/* Cash Card */}
-            <View style={{ backgroundColor: theme.surface, borderRadius: 12, padding: 15, flex: 1, marginRight: 8 }}>
-              <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 5 }}>
-                <Text style={{ color: theme.muted, fontSize: theme.fonts.sizes.medium }}>{t('statsCash')}</Text>
-                <View style={{ width: 10, height: 10, borderRadius: 2, backgroundColor: theme.surfaceAlt }} />
+
+        {/* STATS CARDS */}
+
+        <View
+          style={{
+            paddingHorizontal: 20,
+          }}
+        >
+
+          <View
+            style={{
+              flexDirection: 'row',
+              justifyContent: 'space-between',
+              marginBottom: 15,
+            }}
+          >
+
+            {/* CASH CARD */}
+
+            <View
+              style={{
+                backgroundColor: theme.surface,
+                borderRadius: 12,
+                padding: 15,
+                flex: 1,
+                marginRight: 8,
+              }}
+            >
+
+              <View
+                style={{
+                  flexDirection: 'row',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  marginBottom: 5,
+                }}
+              >
+
+                <Text
+                  style={{
+                    color: theme.muted,
+                    fontSize: theme.fonts.sizes.medium,
+                  }}
+                >
+                  {t('statsCash')}
+                </Text>
+
+                <View
+                  style={{
+                    width: 10,
+                    height: 10,
+                    borderRadius: 2,
+                    backgroundColor: theme.surfaceAlt,
+                  }}
+                />
+
               </View>
-              <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+
+
+              {/* CASH AMOUNT */}
+
+              <View
+                style={{
+                  flexDirection: 'row',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                }}
+              >
+
                 {isDataVisible ? (
-                  <Text style={{ color: theme.text, fontSize: theme.fonts.sizes.large, fontWeight: theme.fonts.weights.bold }}>₼ 2,000,000</Text>
+
+                  <Text
+                    style={{
+                      color: theme.text,
+                      fontSize: theme.fonts.sizes.large,
+                      fontWeight: theme.fonts.weights.bold,
+                    }}
+                  >
+                    ﷼ 2,000,000
+                  </Text>
+
                 ) : (
-                  <View style={{ height: 22, width: '70%', backgroundColor: theme.surface, borderRadius: 4 }} />
+
+                  <Text
+                    style={{
+                      color: theme.text,
+                      fontSize: theme.fonts.sizes.large,
+                      fontWeight: theme.fonts.weights.bold,
+                    }}
+                  >
+                    -------
+                  </Text>
+
                 )}
-                <Ionicons name="chevron-forward" size={16} color={theme.text} />
+
+                <Ionicons
+                  name="chevron-forward"
+                  size={16}
+                  color={theme.text}
+                />
+
               </View>
-              <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 5, height: 18 }}>
+
+
+              {/* CASH PERCENTAGE */}
+
+              <View
+                style={{
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  marginTop: 5,
+                  height: 18,
+                }}
+              >
+
                 {isDataVisible ? (
+
                   <>
-                    <Text style={{ color: theme.text, fontSize: theme.fonts.sizes.small }}>+12.23% </Text>
-                    <Ionicons name="arrow-up" size={12} color={theme.text} />
+
+                    <Text
+                      style={{
+                        color: theme.text,
+                        fontSize: theme.fonts.sizes.small,
+                      }}
+                    >
+                      +12.23%
+                    </Text>
+
+                    <Ionicons
+                      name="arrow-up"
+                      size={12}
+                      color={theme.text}
+                    />
+
                   </>
+
                 ) : (
-                  <View style={{ height: 14, width: '40%', backgroundColor: theme.surface, borderRadius: 4 }} />
+
+                  <View
+                    style={{
+                      height: 14,
+                      width: '40%',
+                      backgroundColor: theme.surface,
+                      borderRadius: 4,
+                    }}
+                  />
+
                 )}
+
               </View>
+
             </View>
 
-            {/* Holding Card */}
-            <View style={{ backgroundColor: theme.surface, borderRadius: 12, padding: 15, flex: 1, marginLeft: 8 }}>
-              <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 5 }}>
-                <Text style={{ color: theme.muted, fontSize: theme.fonts.sizes.medium }}>{t('statsHolding')}</Text>
-                <View style={{ width: 10, height: 10, borderRadius: 2, backgroundColor: theme.accent }} />
+
+            {/* HOLDING CARD */}
+
+            <View
+              style={{
+                backgroundColor: theme.surface,
+                borderRadius: 12,
+                padding: 15,
+                flex: 1,
+                marginLeft: 8,
+              }}
+            >
+
+              <View
+                style={{
+                  flexDirection: 'row',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  marginBottom: 5,
+                }}
+              >
+
+                <Text
+                  style={{
+                    color: theme.muted,
+                    fontSize: theme.fonts.sizes.medium,
+                  }}
+                >
+                  {t('statsHolding')}
+                </Text>
+
+                <View
+                  style={{
+                    width: 10,
+                    height: 10,
+                    borderRadius: 2,
+                    backgroundColor: theme.accent,
+                  }}
+                />
+
               </View>
-              <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+
+
+              {/* HOLDING AMOUNT */}
+
+              <View
+                style={{
+                  flexDirection: 'row',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                }}
+              >
+
                 {isDataVisible ? (
-                  <Text style={{ color: theme.text, fontSize: theme.fonts.sizes.large, fontWeight: theme.fonts.weights.bold }}>₼ 2,000,000</Text>
+
+                  <Text
+                    style={{
+                      color: theme.text,
+                      fontSize: theme.fonts.sizes.large,
+                      fontWeight: theme.fonts.weights.bold,
+                    }}
+                  >
+                    ﷼ 2,000,000
+                  </Text>
+
                 ) : (
-                  <View style={{ height: 22, width: '70%', backgroundColor: theme.surface, borderRadius: 4 }} />
+
+                  <Text
+                    style={{
+                      color: theme.text,
+                      fontSize: theme.fonts.sizes.large,
+                      fontWeight: theme.fonts.weights.bold,
+                    }}
+                  >
+                    -------
+                  </Text>
+
                 )}
-                <Ionicons name="chevron-forward" size={16} color={theme.text} />
+
+                <Ionicons
+                  name="chevron-forward"
+                  size={16}
+                  color={theme.text}
+                />
+
               </View>
-              <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 5, height: 18 }}>
+
+
+              {/* HOLDING PERCENTAGE */}
+
+              <View
+                style={{
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  marginTop: 5,
+                  height: 18,
+                }}
+              >
+
                 {isDataVisible ? (
+
                   <>
-                    <Text style={{ color: theme.text, fontSize: theme.fonts.sizes.small }}>+12.23% </Text>
-                    <Ionicons name="arrow-up" size={12} color={theme.text} />
+
+                    <Text
+                      style={{
+                        color: theme.text,
+                        fontSize: theme.fonts.sizes.small,
+                      }}
+                    >
+                      +12.23%
+                    </Text>
+
+                    <Ionicons
+                      name="arrow-up"
+                      size={12}
+                      color={theme.text}
+                    />
+
                   </>
+
                 ) : (
-                  <View style={{ height: 14, width: '40%', backgroundColor: theme.surface, borderRadius: 4 }} />
+
+                  <View
+                    style={{
+                      height: 14,
+                      width: '40%',
+                      backgroundColor: theme.surface,
+                      borderRadius: 4,
+                    }}
+                  />
+
                 )}
+
               </View>
+
             </View>
+
           </View>
 
-          {/* Unrealized Gain/Loss Card */}
-          <View style={{ backgroundColor: theme.surface, borderRadius: 12, padding: 15 }}>
-            <Text style={{ color: theme.muted, fontSize: theme.fonts.sizes.medium, marginBottom: 5 }}>{t('statsUnrealizedGainLoss')}</Text>
-            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+
+          {/* UNREALIZED GAIN/LOSS CARD */}
+
+          <View
+            style={{
+              backgroundColor: theme.surface,
+              borderRadius: 12,
+              padding: 15,
+            }}
+          >
+
+            <Text
+              style={{
+                color: theme.muted,
+                fontSize: theme.fonts.sizes.medium,
+                marginBottom: 5,
+              }}
+            >
+              {t('statsUnrealizedGainLoss')}
+            </Text>
+
+
+            <View
+              style={{
+                flexDirection: 'row',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+              }}
+            >
+
               {isDataVisible ? (
-                <Text style={{ color: theme.text, fontSize: theme.fonts.sizes.large, fontWeight: theme.fonts.weights.bold }}>₼ 2,000,000</Text>
+
+                <Text
+                  style={{
+                    color: theme.text,
+                    fontSize: theme.fonts.sizes.large,
+                    fontWeight: theme.fonts.weights.bold,
+                  }}
+                >
+                  ﷼ 2,000,000
+                </Text>
+
               ) : (
-                <View style={{ height: 22, width: '40%', backgroundColor: theme.surface, borderRadius: 4 }} />
+
+                <Text
+                  style={{
+                    color: theme.text,
+                    fontSize: theme.fonts.sizes.large,
+                    fontWeight: theme.fonts.weights.bold,
+                  }}
+                >
+                  --------
+                </Text>
+
               )}
-              <Ionicons name="chevron-forward" size={16} color={theme.text} />
+
+              <Ionicons
+                name="chevron-forward"
+                size={16}
+                color={theme.text}
+              />
+
             </View>
-            <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 5, height: 18 }}>
+
+
+            {/* GAIN/LOSS PERCENTAGE */}
+
+            <View
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                marginTop: 5,
+                height: 18,
+              }}
+            >
+
               {isDataVisible ? (
+
                 <>
-                  <Text style={{ color: theme.danger, fontSize: theme.fonts.sizes.small }}>-20.23% </Text>
-                  <Ionicons name="arrow-down" size={12} color={theme.danger} />
+
+                  <Text
+                    style={{
+                      color: theme.danger,
+                      fontSize: theme.fonts.sizes.small,
+                    }}
+                  >
+                    -20.23%
+                  </Text>
+
+                  <Ionicons
+                    name="arrow-down"
+                    size={12}
+                    color={theme.danger}
+                  />
+
                 </>
+
               ) : (
-                <View style={{ height: 14, width: '20%', backgroundColor: theme.surface, borderRadius: 4 }} />
+
+                <View
+                  style={{
+                    height: 14,
+                    width: '20%',
+                    backgroundColor: theme.surface,
+                    borderRadius: 4,
+                  }}
+                />
+
               )}
+
             </View>
+
           </View>
+
         </View>
 
       </ScrollView>
 
-      {/* Bottom Navigation */}
-      <View style={{ position: 'absolute', bottom: 0, width: '100%', backgroundColor: theme.navBackground, flexDirection: 'row', justifyContent: 'space-around', paddingVertical: 15, paddingBottom: 25, borderTopWidth: 1, borderTopColor: theme.border }}>
-        <TouchableOpacity style={{ alignItems: 'center' }}>
-          <Ionicons name="folder-outline" size={20} color={theme.muted} />
-          <Text style={{ color: theme.muted, fontSize: theme.fonts.sizes.tiny, marginTop: 4 }}>{t('navPortfolio')}</Text>
-        </TouchableOpacity>
-        <TouchableOpacity style={{ alignItems: 'center' }}>
-          <Ionicons name="document-text-outline" size={20} color={theme.muted} />
-          <Text style={{ color: theme.muted, fontSize: theme.fonts.sizes.tiny, marginTop: 4 }}>{t('statsAccountStatement')}</Text>
-        </TouchableOpacity>
-        <TouchableOpacity style={{ alignItems: 'center' }}>
-          <Ionicons name="stats-chart-outline" size={20} color={theme.muted} />
-          <Text style={{ color: theme.muted, fontSize: theme.fonts.sizes.tiny, marginTop: 4 }}>{t('statsMarket')}</Text>
-        </TouchableOpacity>
-        <TouchableOpacity style={{ alignItems: 'center' }}>
-          <Ionicons name="receipt-outline" size={20} color={theme.muted} />
-          <Text style={{ color: theme.muted, fontSize: theme.fonts.sizes.tiny, marginTop: 4 }}>{t('statsOrderList')}</Text>
-        </TouchableOpacity>
-        <TouchableOpacity style={{ alignItems: 'center' }}>
-          <Ionicons name="wallet-outline" size={20} color={theme.muted} />
-          <Text style={{ color: theme.muted, fontSize: theme.fonts.sizes.tiny, marginTop: 4 }}>{t('statsWallet')}</Text>
-        </TouchableOpacity>
-      </View>
-    {/*<ThemeToggle />*/}
-    
 
-  
-{/* MODAL FOR DEPOSIT WITH FORMIK FORM */}
+      {/* BOTTOM NAVIGATION */}
 
-<Modal
-  isOpen={showModal}
-  onClose={() => setShowModal(false)}
->
-  <ModalBackdrop />
+      <PortfolioBottomTabs navigation={navigation} />
 
-  <ModalContent
-    bg={theme.surface}
-    borderColor={theme.border}
-    borderWidth={1}
-    borderRadius={15}
-    p="$5"       
-    maxW="700%"     
-    h="80%"   
-  >
-    <ModalHeader
-  justifyContent="space-between"
-  alignItems="center"
-  position="relative"
-  mb="$5"
->
-  <VStack
-        w="100%"
-        alignItems="center"
-        space="xs"
-        mt="$5"
+
+      {/* DEPOSIT MODAL */}
+
+      <Modal
+        isOpen={showModal}
+        onClose={() => setShowModal(false)}
       >
 
-  <Ionicons
-    name="wallet-outline"
-    size={64}
-    color={theme.accent}
-  />
+        <ModalBackdrop />
 
-  <Heading fontSize={theme.fonts.sizes.large} fontWeight={theme.fonts.weights.bold} color={theme.text}
-  textAlign="center"
-  >
-    {t('statsDepositAmount')}
-  
-  </Heading>
-   <GluestackText
-          color={theme.muted}
-          fontSize={theme.fonts.sizes.medium}
-          textAlign="center"
+        <ModalContent
+          bg={theme.surface}
+          borderColor={theme.border}
+          borderWidth={1}
+          borderRadius={15}
+          p="$5"
+          maxW="700%"
+          h="80%"
         >
-          {t('statsAddAmountToAccount')}
-        </GluestackText>
-      </VStack>
 
-  <ModalCloseButton
-        position="absolute"
-        top={0}
-        right={0}
-        onPress={() => setShowModal(false)}
-      >
-        <Icon
-          as={CloseIcon}
-          color={theme.text}
-          size="md"
-        />
-      </ModalCloseButton>
-</ModalHeader>
+          {/* MODAL HEADER */}
 
-  <Box flex={1} justifyContent="center"></Box>
-    <Formik
-      initialValues={{
-        name: '',
-        amount: ''
-      }}
-
-      validate={(values) => {
-        const errors = {};
-
-        if (!values.name) {
-          errors.name = t('statsNameRequired');
-        }
-
-        if (!values.amount) {
-          errors.amount = t('statsAmountRequired');
-        }
-
-        return errors;
-      }}
-
-      onSubmit={(values) => {
-        console.log(values);
-        setShowModal(false);
-      }}
-    >
-      {({
-        handleChange,
-        handleSubmit,
-        handleBlur,
-        values,
-        errors,
-        touched
-      }) => (
-        <>
-          <ModalBody
+          <ModalHeader
+            justifyContent="space-between"
+            alignItems="center"
+            position="relative"
+            mb="$5"
           >
-            <VStack space="md" mt="$4">
 
-              {/* Name Input */}
+            <VStack
+              w="100%"
+              alignItems="center"
+              space="xs"
+              mt="$5"
+            >
 
-              
-              <Input
-              bg={theme.background}
-                  borderColor={theme.border}
-                  borderWidth={1}
-                  borderRadius={12}
-                  h={50}
-                  alignItems="center"
-              
->
+              <Ionicons
+                name="wallet-outline"
+                size={64}
+                color={theme.accent}
+              />
 
-                   {/* person icon */}
-                  <Box ml="$3" mr="$2">
-                    <Ionicons
-                      name="person-outline"
-                      size={20}
-                      color={theme.muted}
-                    />
-                  </Box>
+              <Heading
+                fontSize={theme.fonts.sizes.large}
+                fontWeight={theme.fonts.weights.bold}
+                color={theme.text}
+                textAlign="center"
+              >
+                {t('statsDepositAmount')}
+              </Heading>
 
-                <InputField
-                  placeholder={t('statsEnterName')}
-                  placeholderTextColor={theme.muted}
-                  color={theme.text}
-                  value={values.name}
-                  onChangeText={handleChange('name')}
-                  onBlur={handleBlur('name')}
-                  
-                />
-              </Input>
-
-              {touched.name && errors.name && (
-                <GluestackText color="#FF0000">
-                  {errors.name}
-                </GluestackText>
-              )}
-
-              {/* Amount Input */}
-               
-                   <Input
-                  bg={theme.background}
-                  borderColor={theme.border}
-                  borderWidth={1}
-                  borderRadius={12}
-                  h={50}
-                  alignItems="center"
-                >
-
-                  {/* NEW: Coins icon */}
-                  <Box ml="$3" mr="$2">
-                    <Ionicons
-                      name="cash-outline"
-                      size={20}
-                      color={theme.muted}
-                    />
-                  </Box>
-
-
-
-                  <InputField
-                    flex={1}
-                    placeholder={t('statsEnterAmount')}
-                    placeholderTextColor={theme.muted}
-                    color={theme.text}
-                    value={values.amount}
-                    onChangeText={handleChange('amount')}
-                    onBlur={handleBlur('amount')}
-                  />
-
-                </Input>
-
-              {touched.amount && errors.amount && (
-                <GluestackText color="#FF0000">
-                  {errors.amount}
-                </GluestackText>
-              )}
+              <GluestackText
+                color={theme.muted}
+                fontSize={theme.fonts.sizes.medium}
+                textAlign="center"
+              >
+                {t('statsAddAmountToAccount')}
+              </GluestackText>
 
             </VStack>
-          </ModalBody>
 
-          <ModalFooter mt="$4">
 
-         {/* Purple button */}
-              <Button
-                w="100%"
-                h={50}
-                borderRadius={12}
-                bg="#713DF0"
-                mt="$2"
-                onPress={handleSubmit}
-              >
+            {/* CLOSE MODAL BUTTON */}
 
-                <HStack
-                  alignItems="center"
-                  space="sm"
-                >
+            <ModalCloseButton
+              position="absolute"
+              top={0}
+              right={0}
+              onPress={() => setShowModal(false)}
+            >
 
-                  {/* NEW: Deposit icon */}
-                  <Ionicons
-                    name="download-outline"
-                    size={20}
-                    color="#FFFFFF"
-                  />
+              <Icon
+                as={CloseIcon}
+                color={theme.text}
+                size="md"
+              />
 
-                  <ButtonText
-                    color="#FFFFFF"
-                    fontWeight={theme.fonts.weights.bold}
-                    fontSize={theme.fonts.sizes.medium}
+            </ModalCloseButton>
+
+          </ModalHeader>
+
+
+          <Box
+            flex={1}
+            justifyContent="center"
+          />
+
+
+          {/* FORMIK FORM */}
+
+          <Formik
+
+            initialValues={{
+              name: '',
+              amount: '',
+            }}
+
+            validate={(values) => {
+
+              const errors = {};
+
+              if (!values.name) {
+                errors.name = t('statsNameRequired');
+              }
+
+              if (!values.amount) {
+                errors.amount = t('statsAmountRequired');
+              }
+
+              return errors;
+
+            }}
+
+            onSubmit={(values) => {
+
+              console.log(values);
+
+              setShowModal(false);
+
+            }}
+
+          >
+
+            {({
+              handleChange,
+              handleSubmit,
+              handleBlur,
+              values,
+              errors,
+              touched,
+            }) => (
+
+              <>
+
+                <ModalBody>
+
+                  <VStack
+                    space="md"
+                    mt="$4"
                   >
-                    {t('statsDeposit')}
-                  </ButtonText>
 
-                </HStack>
-              </Button>
+                    {/* NAME INPUT */}
 
+                    <Input
+                      bg={theme.background}
+                      borderColor={theme.border}
+                      borderWidth={1}
+                      borderRadius={12}
+                      h={50}
+                      alignItems="center"
+                    >
 
-              {/* CANCEL BUTTON */}
+                      <Box ml="$3" mr="$2">
 
-              <Button
-                variant="outline"
-                w="100%"
-                h={48}
-                borderRadius={12}
-                borderColor={theme.border}
-                borderWidth={1}
-                bg="transparent"
-                onPress={() => setShowModal(false)}
-                mt="$2"
-              >
+                        <Ionicons
+                          name="person-outline"
+                          size={20}
+                          color={theme.muted}
+                        />
 
-                <ButtonText
-                  color={theme.muted}
-                  fontWeight={theme.fonts.weights.semibold}
-                  fontSize={theme.fonts.sizes.medium}
-                >
-                  {t('statsCancel')}
-                </ButtonText>
+                      </Box>
 
-              </Button>
+                      <InputField
+                        placeholder={t('statsEnterName')}
+                        placeholderTextColor={theme.muted}
+                        color={theme.text}
+                        value={values.name}
+                        onChangeText={handleChange('name')}
+                        onBlur={handleBlur('name')}
+                      />
 
-          </ModalFooter>
-        </>
-      )}
-    </Formik>
-  </ModalContent>
-</Modal>
+                    </Input>
 
 
+                    {/* NAME VALIDATION ERROR */}
 
+                    {touched.name && errors.name && (
+
+                      <GluestackText color="#FF0000">
+
+                        {errors.name}
+
+                      </GluestackText>
+
+                    )}
+
+
+                    {/* AMOUNT INPUT */}
+
+                    <Input
+                      bg={theme.background}
+                      borderColor={theme.border}
+                      borderWidth={1}
+                      borderRadius={12}
+                      h={50}
+                      alignItems="center"
+                    >
+
+                      <Box ml="$3" mr="$2">
+
+                        <Ionicons
+                          name="cash-outline"
+                          size={20}
+                          color={theme.muted}
+                        />
+
+                      </Box>
+
+                      <InputField
+                        flex={1}
+                        placeholder={t('statsEnterAmount')}
+                        placeholderTextColor={theme.muted}
+                        color={theme.text}
+                        value={values.amount}
+                        onChangeText={handleChange('amount')}
+                        onBlur={handleBlur('amount')}
+                      />
+
+                    </Input>
+
+
+                    {/* AMOUNT VALIDATION ERROR */}
+
+                    {touched.amount && errors.amount && (
+
+                      <GluestackText color="#FF0000">
+
+                        {errors.amount}
+
+                      </GluestackText>
+
+                    )}
+
+                  </VStack>
+
+                </ModalBody>
+
+
+                {/* MODAL FOOTER */}
+
+                <ModalFooter mt="$4">
+
+                  {/* DEPOSIT BUTTON */}
+
+                  <Button
+                    w="100%"
+                    h={50}
+                    borderRadius={12}
+                    bg="#713DF0"
+                    mt="$2"
+                    onPress={handleSubmit}
+                  >
+
+                    <HStack
+                      alignItems="center"
+                      space="sm"
+                    >
+
+                      <Ionicons
+                        name="download-outline"
+                        size={20}
+                        color="#FFFFFF"
+                      />
+
+                      <ButtonText
+                        color="#FFFFFF"
+                        fontWeight={theme.fonts.weights.bold}
+                        fontSize={theme.fonts.sizes.medium}
+                      >
+                        {t('statsDeposit')}
+                      </ButtonText>
+
+                    </HStack>
+
+                  </Button>
+
+
+                  {/* CANCEL BUTTON */}
+
+                  <Button
+                    variant="outline"
+                    w="100%"
+                    h={48}
+                    borderRadius={12}
+                    borderColor={theme.border}
+                    bg="transparent"
+                    onPress={() => setShowModal(false)}
+                    mt="$2"
+                  >
+
+                    <ButtonText
+                      color={theme.muted}
+                      fontWeight={theme.fonts.weights.semibold}
+                      fontSize={theme.fonts.sizes.medium}
+                    >
+                      {t('statsCancel')}
+                    </ButtonText>
+
+                  </Button>
+
+                </ModalFooter>
+
+              </>
+
+            )}
+
+          </Formik>
+
+        </ModalContent>
+
+      </Modal>
 
     </SafeAreaView>
+
   );
+
 };
 
 export default App;

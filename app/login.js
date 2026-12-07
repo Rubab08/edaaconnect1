@@ -1,6 +1,6 @@
 import { useAppTheme } from '../components/theme/ThemeManager';
-//import ThemeToggle from '../components/theme/ThemeToggle';
 import React, { useState } from 'react';
+
 import {
   Alert,
   KeyboardAvoidingView,
@@ -14,6 +14,7 @@ import {
   Image,
   View,
 } from 'react-native';
+
 import { postRequest } from '../components/mainURL.js';
 import { LOGIN_USER } from '../components/EndPoints.js';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -24,77 +25,55 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as LocalAuthentication from 'expo-local-authentication';
 import { useLoading } from '../components/providers/LoadingContext';
 
-function BackgroundPattern({ theme }) {
-  return (
-    <View pointerEvents="none" style={StyleSheet.absoluteFill}>
-      <View style={{ ...StyleSheet.absoluteFillObject, overflow: 'hidden' }}>
-        {[...Array(25)].map((_, row) => (
-          <View
-            key={row}
-            style={[
-              { position: 'absolute', flexDirection: 'row', gap: 15, width: '120%' },
-              { top: `${row * 4.5}%`, left: row % 2 ? -20 : 0 },
-            ]}
-          >
-            {[...Array(15)].map((_, column) => (
-              <Text
-                key={column}
-                style={{
-                  color: theme.text,
-                  opacity: 0.15,
-                  fontSize: theme.fonts.sizes.large,
-                  fontWeight: theme.fonts.weights.bold,
-                  transform: [{ rotate: '15deg' }],
-                }}
-              >
-                ›
-              </Text>
-            ))}
-          </View>
-        ))}
-      </View>
-
-      {/* Bottom glowing columns */}
-      <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: '25%', backgroundColor: 'rgba(57, 34, 150, 0.4)' }} />
-      {[
-        { left: '5%', height: '18%', width: 25 },
-        { left: '15%', height: '12%', width: 20 },
-        { left: '30%', height: '15%', width: 30 },
-        { left: '50%', height: '20%', width: 15 },
-        { left: '70%', height: '16%', width: 35 },
-        { left: '85%', height: '19%', width: 20 },
-        { left: '95%', height: '23%', width: 15 },
-      ].map((col, index) => (
-        <View
-          key={index}
-          style={[{ position: 'absolute', bottom: 0, backgroundColor: 'rgba(92, 114, 255, 0.25)' }, col]}
-        />
-      ))}
-    </View>
-  );
-}
 
 function BrandMark({ theme }) {
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+    <View
+      style={{
+        flexDirection: 'row',
+        alignItems: 'center',
+      }}
+    >
       <Image
         source={require('../assets/edaa-connect-icon.png')}
-        style={{ width: 32, height: 32, resizeMode: 'contain' }}
+        style={{
+          width: 32,
+          height: 32,
+          resizeMode: 'contain',
+        }}
       />
-      <View style={{ width: 1.5, height: 28, marginLeft: 12, backgroundColor: theme.surfaceAlt }} />
+
+      <View
+        style={{
+          width: 1.5,
+          height: 28,
+          marginLeft: 12,
+          backgroundColor: theme.surfaceAlt,
+        }}
+      />
     </View>
   );
 }
 
+
 export default function LoginScreen({ navigation }) {
-  const { theme } = useAppTheme();
+
+  const { theme, mode } = useAppTheme();
+
   const [identity, setIdentity] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [keepSignedIn, setKeepSignedIn] = useState(true);
+
   const { setNin } = useUser();
   const { t, language, toggleLanguage, isRtl } = useTranslation();
   const { setIsLoading } = useLoading();
+
+
+  //  Accent color according to theme
+  const accentColor =
+    mode === 'dark' ? '#C4B5FD' : '#6D28D9';
+
 
   const text = {
     title: t('loginTitle'),
@@ -104,7 +83,7 @@ export default function LoginScreen({ navigation }) {
     password: t('password'),
     passwordPlaceholder: t('passwordPlaceholder'),
     keepSignedIn: t('keepSignedIn'),
-    forgotPassword: t('forgotPassword'),
+    forgotPassword: t('forgotPassword?'),
     login: t('loginBtn'),
     or: t('or'),
     biometric: t('biometric'),
@@ -119,129 +98,237 @@ export default function LoginScreen({ navigation }) {
     copyright: t('copyright') || '© Edaa Connect',
   };
 
+
+  // EXISTING BIOMETRIC LOGIN
   const handleBiometricLogin = async () => {
-    const hasHardware = await LocalAuthentication.hasHardwareAsync();
-    const isEnrolled = await LocalAuthentication.isEnrolledAsync();
+
+    const hasHardware =
+      await LocalAuthentication.hasHardwareAsync();
+
+    const isEnrolled =
+      await LocalAuthentication.isEnrolledAsync();
 
     if (!hasHardware || !isEnrolled) {
+
       Alert.alert(
         text.title,
         language === 'en'
           ? 'Biometrics not available on this device.'
           : 'البصمة غير متوفرة على هذا الجهاز.'
       );
+
       return;
     }
 
-    const auth = await LocalAuthentication.authenticateAsync({
-      promptMessage: language === 'en' ? 'Sign in to your account' : 'تسجيل الدخول إلى حسابك',
-    });
+    const auth =
+      await LocalAuthentication.authenticateAsync({
+        promptMessage:
+          language === 'en'
+            ? 'Sign in to your account'
+            : 'تسجيل الدخول إلى حسابك',
+      });
 
     if (auth.success) {
       navigation.navigate('Home');
     }
   };
 
+
+  // EXISTING FACE ID LOGIN
   const handleFaceIdLogin = async () => {
+
     if (Platform.OS === 'web') {
       Alert.alert(text.title, text.faceIdUnavailable);
       return;
     }
 
     try {
-      const hasHardware = await LocalAuthentication.hasHardwareAsync();
-      const isEnrolled = await LocalAuthentication.isEnrolledAsync();
-      const supportedTypes = await LocalAuthentication.supportedAuthenticationTypesAsync();
+
+      const hasHardware =
+        await LocalAuthentication.hasHardwareAsync();
+
+      const isEnrolled =
+        await LocalAuthentication.isEnrolledAsync();
+
+      const supportedTypes =
+        await LocalAuthentication.supportedAuthenticationTypesAsync();
 
       if (
         !hasHardware ||
         !isEnrolled ||
-        !supportedTypes.includes(LocalAuthentication.AuthenticationType.FACIAL_RECOGNITION)
+        !supportedTypes.includes(
+          LocalAuthentication.AuthenticationType.FACIAL_RECOGNITION
+        )
       ) {
         Alert.alert(text.title, text.faceIdUnavailable);
         return;
       }
 
-      const auth = await LocalAuthentication.authenticateAsync({
-        promptMessage: text.faceIdPrompt,
-        disableDeviceFallback: true,
-        ...(Platform.OS === 'android' && {
-          biometricsSecurityLevel: 'weak',
-          promptDescription: text.faceIdPrompt,
-        }),
-      });
+      const auth =
+        await LocalAuthentication.authenticateAsync({
+          promptMessage: text.faceIdPrompt,
+          disableDeviceFallback: true,
+
+          ...(Platform.OS === 'android' && {
+            biometricsSecurityLevel: 'weak',
+            promptDescription: text.faceIdPrompt,
+          }),
+        });
 
       if (auth.success) {
+
         navigation.navigate('Home');
-      } else if (!['user_cancel', 'app_cancel', 'system_cancel'].includes(auth.error)) {
+
+      } else if (
+        !['user_cancel', 'app_cancel', 'system_cancel'].includes(
+          auth.error
+        )
+      ) {
         Alert.alert(text.title, text.biometricFailed);
       }
+
     } catch (error) {
+
       console.error('Face ID login failed', error);
       Alert.alert(text.title, text.biometricFailed);
+
     }
   };
 
+
+  // EXISTING LOGIN FUNCTION
   const handleLogin = async () => {
+
     if (!identity.trim() || !password) {
-      Alert.alert(text.title, 'Please enter both Identity and Password');
+
+      Alert.alert(
+        text.title,
+        'Please enter both Identity and Password'
+      );
+
       return;
     }
+
     setIsLoading(true);
+
     try {
+
       const response = await postRequest(LOGIN_USER, {
         identity: identity.trim(),
         password: password,
       });
 
       if (response && response.status === 200) {
+
         setNin(identity.trim());
 
-        await AsyncStorage.setItem('saved_identity', identity.trim());
-        await AsyncStorage.setItem('saved_password', password);
+        await AsyncStorage.setItem(
+          'saved_identity',
+          identity.trim()
+        );
 
-        const hasSeenTutorial = await AsyncStorage.getItem(`@tutorialCompleted_${identity.trim()}`);
+        await AsyncStorage.setItem(
+          'saved_password',
+          password
+        );
+
+        const hasSeenTutorial =
+          await AsyncStorage.getItem(
+            `@tutorialCompleted_${identity.trim()}`
+          );
 
         if (hasSeenTutorial === 'true') {
-          navigation.replace('Home');
+
+          navigation.replace('stats');
+
         } else {
-          navigation.replace('Tutorial', { identity: identity.trim() });
+
+          navigation.replace('Tutorial', {
+            identity: identity.trim(),
+          });
+
         }
       }
+
     } catch (error) {
+
       setIsLoading(false);
 
       if (error.response && error.response.status === 401) {
-        Alert.alert('Login Failed', 'User does not match our records.');
+
+        Alert.alert(
+          'Login Failed',
+          'User does not match our records.'
+        );
+
       } else {
-        Alert.alert('Error', 'Server error or connection failed');
+
+        Alert.alert(
+          'Error',
+          'Server error or connection failed'
+        );
+
         console.error('Login request error:', error);
+
       }
     }
   };
 
+  const inputContainerStyle = {
+    height: 52,
+    borderRadius: 12,
+    backgroundColor: theme.inputBackground,
+    flexDirection: isRtl ? 'row-reverse' : 'row',
+    alignItems: 'center',
+    paddingHorizontal: 14,
+    gap: 12,
+  };
+
+
   return (
+
     <SafeAreaView
-      style={{ flex: 1, backgroundColor: theme.background }}
+      style={{
+        flex: 1,
+        backgroundColor: theme.background,
+      }}
       edges={['top', 'bottom']}
     >
+
       <StatusBar
         barStyle={theme.statusBarStyle}
         backgroundColor={theme.background}
       />
-      <BackgroundPattern theme={theme} />
+
 
       <KeyboardAvoidingView
         style={{ flex: 1 }}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        behavior={
+          Platform.OS === 'ios' ? 'padding' : undefined
+        }
       >
+
         <ScrollView
-          contentContainerStyle={{ flexGrow: 1, paddingHorizontal: 24, paddingTop: 16 }}
+          contentContainerStyle={{
+            flexGrow: 1,
+            paddingHorizontal: 24,
+            paddingTop: 16,
+          }}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
-          {/* Header */}
-          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', zIndex: 10 }}>
+
+
+          {/* EXISTING HEADER */}
+          <View
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              zIndex: 10,
+            }}
+          >
+
             <BrandMark theme={theme} />
 
             <Text
@@ -258,195 +345,370 @@ export default function LoginScreen({ navigation }) {
               {text.title}
             </Text>
 
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+
+            {/* LANGUAGE BUTTON */}
+            <View
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                gap: 12,
+              }}
+            >
+
               <Pressable
                 onPress={toggleLanguage}
-                style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}
+                style={{
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  gap: 4,
+                }}
               >
+
                 <Ionicons
                   name="language-outline"
                   size={20}
                   color={theme.text}
                 />
-                <Text style={{ color: theme.text, fontSize: theme.fonts.sizes.medium, fontWeight: theme.fonts.weights.medium }}>
+
+                <Text
+                  style={{
+                    color: theme.text,
+                    fontSize: theme.fonts.sizes.medium,
+                    fontWeight: theme.fonts.weights.medium,
+                  }}
+                >
                   {text.language}
                 </Text>
+
               </Pressable>
+
             </View>
+
           </View>
 
-          {/* Top Navigation Row: Back Button */}
-          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 12 }}>
+
+          {/* BACK BUTTON */}
+          <View
+            style={{
+              flexDirection: isRtl ? 'row-reverse' : 'row',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              marginTop: 16,
+            }}
+          >
+
             <Pressable
-              onPress={() => navigation?.canGoBack?.() && navigation.goBack()}
-              style={{ width: 40, height: 40, justifyContent: 'center' }}
+              onPress={() =>
+                navigation?.canGoBack?.() &&
+                navigation.goBack()
+              }
+              style={{
+                width: 40,
+                height: 40,
+                borderRadius: 10,
+                backgroundColor: theme.inputBackground,
+                justifyContent: 'center',
+                alignItems: 'center',
+              }}
             >
+
               <Ionicons
                 name={isRtl ? 'arrow-forward' : 'arrow-back'}
-                size={26}
+                size={23}
                 color={theme.text}
               />
+
             </Pressable>
 
-            <View style={{ width: 40, height: 40 }} />
           </View>
 
-          {/* Form */}
+
+          {/* LOGIN FORM */}
           <View style={{ marginTop: 24 }}>
-            {/* Identity Input */}
+
+
+            {/* IDENTITY LABEL */}
             <Text
               style={{
                 color: theme.text,
                 fontSize: theme.fonts.sizes.medium,
+                fontWeight: '500',
                 marginBottom: 8,
                 textAlign: isRtl ? 'right' : 'left',
               }}
             >
               {text.identity}
             </Text>
-            <TextInput
-              value={identity}
-              onChangeText={setIdentity}
-              placeholder={text.identityPlaceholder}
-              placeholderTextColor={theme.placeholder}
-              keyboardType="default"
-              autoCapitalize="none"
-              style={[
-                {
-                  height: 52,
-                  borderRadius: 8,
-                  backgroundColor: theme.inputBackground,
-                  borderWidth: 0,
-                  borderColor: theme.border,
-                  paddingHorizontal: 16,
+
+
+            {/*  IDENTITY INPUT WITH ICON */}
+            <View
+              style={{
+                ...inputContainerStyle,
+                marginBottom: 20,
+              }}
+            >
+
+              <Ionicons
+                name="card-outline"
+                size={22}
+                color={accentColor}
+              />
+
+              <TextInput
+                value={identity}
+                onChangeText={setIdentity}
+                placeholder={text.identityPlaceholder}
+                placeholderTextColor={theme.placeholder}
+                keyboardType="default"
+                autoCapitalize="none"
+                style={{
+                  flex: 1,
+                  height: '100%',
                   color: theme.text,
                   fontSize: theme.fonts.sizes.medium,
-                  marginBottom: 20,
-                },
-                isRtl && { textAlign: 'right' },
-              ]}
-            />
+                  textAlign: isRtl ? 'right' : 'left',
+                }}
+              />
 
-            {/* Password Input */}
+            </View>
+
+
+            {/* PASSWORD LABEL */}
             <Text
               style={{
                 color: theme.text,
                 fontSize: theme.fonts.sizes.medium,
+                fontWeight: '500',
                 marginBottom: 8,
                 textAlign: isRtl ? 'right' : 'left',
               }}
             >
               {text.password}
             </Text>
-            <View
-              style={{
-                height: 52,
-                borderRadius: 8,
-                backgroundColor: theme.inputBackground,
-                borderWidth: 0,
-                borderColor: theme.border,
-                flexDirection: 'row',
-                alignItems: 'center',
-                paddingHorizontal: 16,
-              }}
-            >
+
+
+            {/*  PASSWORD INPUT WITH LOCK ICON */}
+            <View style={inputContainerStyle}>
+
+              <Ionicons
+                name="lock-closed-outline"
+                size={21}
+                color={accentColor}
+              />
+
               <TextInput
                 value={password}
                 onChangeText={setPassword}
                 placeholder={text.passwordPlaceholder}
                 placeholderTextColor={theme.placeholder}
                 secureTextEntry={!showPassword}
-                style={[
-                  { flex: 1, height: '100%', color: theme.text, fontSize: theme.fonts.sizes.medium },
-                  isRtl && { textAlign: 'right' },
-                ]}
+                style={{
+                  flex: 1,
+                  height: '100%',
+                  color: theme.text,
+                  fontSize: theme.fonts.sizes.medium,
+                  textAlign: isRtl ? 'right' : 'left',
+                }}
               />
+
+
+              {/* PASSWORD VISIBILITY */}
               <Pressable
-                onPress={() => setShowPassword(!showPassword)}
-                style={{ width: 40, height: 52, alignItems: 'flex-end', justifyContent: 'center' }}
+                onPress={() =>
+                  setShowPassword(!showPassword)
+                }
+                style={{
+                  width: 30,
+                  height: 52,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
               >
+
                 <Ionicons
-                  name={showPassword ? 'eye-off-outline' : 'eye-outline'}
+                  name={
+                    showPassword
+                      ? 'eye-off-outline'
+                      : 'eye-outline'
+                  }
                   size={22}
                   color={theme.text}
                 />
+
               </Pressable>
+
             </View>
 
-            {/* Options Row */}
+
+            {/* OPTIONS ROW */}
             <View
               style={{
                 flexDirection: isRtl ? 'row-reverse' : 'row',
                 alignItems: 'center',
                 justifyContent: 'space-between',
                 marginTop: 20,
+                gap: 8,
               }}
             >
+
+
+              {/*  KEEP ME SIGNED IN SWITCH */}
               <Pressable
-                onPress={() => setKeepSignedIn(!keepSignedIn)}
-                style={{ flexDirection: isRtl ? 'row-reverse' : 'row', alignItems: 'center', gap: 10 }}
+                onPress={() =>
+                  setKeepSignedIn(!keepSignedIn)
+                }
+                style={{
+                  flexDirection: isRtl ? 'row-reverse' : 'row',
+                  alignItems: 'center',
+                  gap: 8,
+                  flexShrink: 1,
+                }}
               >
+
                 <View
-                  style={[
-                    {
-                      width: 44,
-                      height: 26,
-                      borderWidth: 1,
-                      borderColor: theme.border,
-                      borderRadius: 15,
-                      justifyContent: 'center',
-                      paddingHorizontal: 2,
-                    },
-                    keepSignedIn && { borderColor: theme.border },
-                  ]}
+                  style={{
+                    width: 42,
+                    height: 24,
+                    borderWidth: 1,
+                    borderRadius: 15,
+
+                    borderColor: keepSignedIn
+                      ? theme.accent
+                      : theme.border,
+
+                    backgroundColor: keepSignedIn
+                      ? theme.accent
+                      : 'transparent',
+
+                    justifyContent: 'center',
+                    paddingHorizontal: 2,
+                  }}
                 >
+
                   <View
-                    style={[
-                      {
-                        width: 20,
-                        height: 20,
-                        borderRadius: 10,
-                        backgroundColor: theme.surfaceAlt,
-                      },
-                      keepSignedIn && { alignSelf: 'flex-end', backgroundColor: theme.surfaceAlt },
-                    ]}
+                    style={{
+                      width: 18,
+                      height: 18,
+                      borderRadius: 10,
+
+                      backgroundColor: keepSignedIn
+                        ? '#FFFFFF'
+                        : theme.surfaceAlt,
+
+                      alignSelf: keepSignedIn
+                        ? 'flex-end'
+                        : 'flex-start',
+                    }}
                   />
+
                 </View>
-                <Text style={{ color: theme.text, fontSize: theme.fonts.sizes.medium }}>
+
+                <Text
+                  style={{
+                    color: theme.text,
+                    fontSize: theme.fonts.sizes.medium,
+                    flexShrink: 1,
+                  }}
+                >
                   {text.keepSignedIn}
                 </Text>
+
               </Pressable>
 
-              <Pressable onPress={() => Alert.alert(text.forgotPassword)}>
-                <Text style={{ color: theme.text, fontSize: theme.fonts.sizes.medium }}>
+
+              {/* FORGOT PASSWORD COLOR */}
+              <Pressable
+                onPress={() =>
+                  Alert.alert(text.forgotPassword)
+                }
+                style={{ flexShrink: 1 }}
+              >
+
+                <Text
+                  style={{
+                    color: accentColor,
+                    fontSize: theme.fonts.sizes.medium,
+                    fontWeight: '500',
+                  }}
+                >
                   {text.forgotPassword}
                 </Text>
+
               </Pressable>
+
             </View>
 
-            {/* Login Button */}
+
+            {/* ORIGINAL LOGIN BUTTON */}
             <Pressable
               onPress={handleLogin}
+              accessibilityRole="button"
+              accessibilityLabel={text.login}
               style={{
-                height: 54,
-                borderRadius: 10,
+                height: 52,
+                borderRadius: 14,
                 backgroundColor: theme.accent,
                 alignItems: 'center',
                 justifyContent: 'center',
-                marginTop: 32,
+                marginTop: 24,
               }}
             >
-              <Text style={{ color: theme.text, fontSize: theme.fonts.sizes.large, fontWeight: theme.fonts.weights.semibold }}>{text.login}</Text>
+
+              <Text
+                style={{
+                  color: '#FFFFFF',
+                  fontSize: theme.fonts.sizes.medium,
+                  fontWeight: theme.fonts.weights.medium,
+                }}
+              >
+                {text.login}
+              </Text>
+
             </Pressable>
 
-            {/* OR Divider */}
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 15, marginTop: 40, marginBottom: 20 }}>
-              <View style={{ height: 1, flex: 1, backgroundColor: theme.surfaceAlt }} />
-              <Text style={{ color: theme.text, fontSize: theme.fonts.sizes.large }}>{text.or}</Text>
-              <View style={{ height: 1, flex: 1, backgroundColor: theme.surfaceAlt }} />
+
+            {/* ORIGINAL OR DIVIDER */}
+            <View
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                gap: 12,
+                marginTop: 28,
+                marginBottom: 18,
+              }}
+            >
+
+              <View
+                style={{
+                  height: 1,
+                  flex: 1,
+                  backgroundColor: theme.surfaceAlt,
+                }}
+              />
+
+              <Text
+                style={{
+                  color: theme.muted,
+                  fontSize: theme.fonts.sizes.medium,
+                  fontWeight: theme.fonts.weights.regular,
+                }}
+              >
+                {text.or}
+              </Text>
+
+              <View
+                style={{
+                  height: 1,
+                  flex: 1,
+                  backgroundColor: theme.surfaceAlt,
+                }}
+              />
+
             </View>
 
-            {/* Biometric & Face ID */}
+
+            {/* ORIGINAL BIOMETRIC AND FACE ID - UNCHANGED */}
             <View
               style={{
                 flexDirection: isRtl ? 'row-reverse' : 'row',
@@ -456,7 +718,17 @@ export default function LoginScreen({ navigation }) {
                 marginTop: 10,
               }}
             >
-              <Pressable onPress={handleBiometricLogin} style={{ width: 110, alignItems: 'center' }}>
+
+
+              {/* BIOMETRIC */}
+              <Pressable
+                onPress={handleBiometricLogin}
+                style={{
+                  width: 110,
+                  alignItems: 'center',
+                }}
+              >
+
                 <View
                   style={{
                     width: 75,
@@ -469,12 +741,15 @@ export default function LoginScreen({ navigation }) {
                     justifyContent: 'center',
                   }}
                 >
+
                   <Ionicons
                     name="finger-print-outline"
                     size={32}
                     color={theme.text}
                   />
+
                 </View>
+
                 <Text
                   style={{
                     color: theme.text,
@@ -485,9 +760,19 @@ export default function LoginScreen({ navigation }) {
                 >
                   {text.biometric}
                 </Text>
+
               </Pressable>
 
-              <Pressable onPress={handleFaceIdLogin} style={{ width: 110, alignItems: 'center' }}>
+
+              {/* FACE ID */}
+              <Pressable
+                onPress={handleFaceIdLogin}
+                style={{
+                  width: 110,
+                  alignItems: 'center',
+                }}
+              >
+
                 <View
                   style={{
                     width: 75,
@@ -500,12 +785,15 @@ export default function LoginScreen({ navigation }) {
                     justifyContent: 'center',
                   }}
                 >
+
                   <Ionicons
                     name="scan-outline"
                     size={32}
                     color={theme.text}
                   />
+
                 </View>
+
                 <Text
                   style={{
                     color: theme.text,
@@ -516,29 +804,58 @@ export default function LoginScreen({ navigation }) {
                 >
                   {text.faceId}
                 </Text>
+
               </Pressable>
+
             </View>
 
-            {/* Register Link */}
-            <View style={{ flexDirection: isRtl ? 'row-reverse' : 'row', justifyContent: 'center', marginTop: 45 }}>
-              <Text style={{ color: theme.text, fontSize: theme.fonts.sizes.medium }}>
-                {text.createAccount}{' '}
+
+            {/*  REGISTER LINK */}
+            <View
+              style={{
+                flexDirection: isRtl ? 'row-reverse' : 'row',
+                justifyContent: 'center',
+                alignItems: 'center',
+                flexWrap: 'wrap',
+                marginTop: 40,
+                marginBottom: 24,
+                gap: 5,
+              }}
+            >
+
+              <Text
+                style={{
+                  color: theme.text,
+                  fontSize: theme.fonts.sizes.medium,
+                }}
+              >
+                {text.createAccount}
               </Text>
-              <Pressable onPress={() => navigation.navigate('Register')}>
+
+              <Pressable
+                onPress={() =>
+                  navigation.navigate('Register')
+                }
+              >
+
                 <Text
                   style={{
-                    color: theme.text,
+                    color: accentColor,
                     fontSize: theme.fonts.sizes.medium,
-                    textDecorationLine: 'underline',
+                    fontWeight: '600',
                   }}
                 >
                   {text.register}
                 </Text>
+
               </Pressable>
+
             </View>
+
           </View>
 
-          {/* Footer */}
+
+          {/* ORIGINAL FOOTER */}
           <View
             style={{
               marginTop: 'auto',
@@ -549,13 +866,23 @@ export default function LoginScreen({ navigation }) {
               alignItems: 'center',
             }}
           >
-            <Text style={{ color: theme.text, fontSize: theme.fonts.sizes.medium, textAlign: 'center' }}>
+
+            <Text
+              style={{
+                color: theme.text,
+                fontSize: theme.fonts.sizes.medium,
+                textAlign: 'center',
+              }}
+            >
               {text.copyright}
             </Text>
+
           </View>
+
         </ScrollView>
+
       </KeyboardAvoidingView>
-    {/*<ThemeToggle />*/}
+
     </SafeAreaView>
   );
 }
