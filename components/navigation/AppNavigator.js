@@ -534,7 +534,7 @@ function HomeDrawer() {
               backgroundColor: '#8b3dff',
             },
 
-            headerTintColor: '#1F2937',
+            headerTintColor: '#ffff',
 
             headerLeft: () => (
               <Pressable
@@ -547,7 +547,7 @@ function HomeDrawer() {
                 <Ionicons
                   name="arrow-back"
                   size={24}
-                  color="#1F2937"
+                  color="#ffff"
                 />
               </Pressable>
             ),

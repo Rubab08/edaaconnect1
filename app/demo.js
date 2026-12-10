@@ -35,7 +35,6 @@ const Demo = ({ navigation }) => {
   const [chartData, setChartData] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
 
-
   // FETCH PERFORMANCE DATA
 
   useEffect(() => {
@@ -184,15 +183,11 @@ const Demo = ({ navigation }) => {
                   y2="100%"
                 >
 
-                  {/* Beginning of gradient */}
-
                   <Stop
                     offset="30%"
                     stopColor="#1f43c7"
                     stopOpacity={0.6}
                   />
-
-                  {/* End of gradient */}
 
                   <Stop
                     offset="100%"
@@ -288,8 +283,11 @@ const Demo = ({ navigation }) => {
 
         </View>
 
+
       </ScrollView>
 
+
+      {/* BOTTOM TABS */}
 
       <PortfolioBottomTabs navigation={navigation} />
 
