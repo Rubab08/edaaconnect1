@@ -71,7 +71,7 @@ export default function PortfolioBottomTabs({ navigation }) {
     },
     
     {
-      label:  'QR Code',
+      label:  'Scan Code',
       icon: 'qr-code-outline',
       action: true,
     },
@@ -202,7 +202,7 @@ export default function PortfolioBottomTabs({ navigation }) {
                 fontWeight: '600',
               }}
             >
-             QR Code
+             Scan Code
             </Text>
 
             <Pressable

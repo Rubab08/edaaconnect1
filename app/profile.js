@@ -23,6 +23,7 @@ import axios from 'axios';
 
 import { useUser } from '../components/providers/UserContext';
 import { useTranslation } from '../components/providers/LanguageContext';
+import CustomActionSheet from '../components/CustomActionSheet';
 
 import * as ImagePicker from 'expo-image-picker';
 
@@ -35,6 +36,7 @@ export default function ProfileScreen({ navigation }) {
 
   const [storedIdentity, setStoredIdentity] = useState('');
   const [profilePic, setProfilePic] = useState(null);
+  const [logoutVisible, setLogoutVisible] = useState(false);
 
   const { nin } = useUser();
 
@@ -257,6 +259,17 @@ export default function ProfileScreen({ navigation }) {
     }
 
   };
+// HANDLE LOGOUT
+      const handleLogout = () => {
+
+       setLogoutVisible(false);
+
+      navigation.reset({
+        index: 0,
+      routes: [{ name: 'Onboarding' }],
+     });
+
+       };
 
 
   return (
@@ -352,6 +365,19 @@ export default function ProfileScreen({ navigation }) {
 
         )}
 
+        {/* Logout */}
+
+         {renderMenuItem(
+
+          'log-out-outline',
+
+          t('profileLogout'),
+
+          null,
+            () => setLogoutVisible(true)
+
+        )}
+
 
         {/* THEME SWITCH */}
 
@@ -405,6 +431,29 @@ export default function ProfileScreen({ navigation }) {
         )}
 
       </ScrollView>
+
+       {/* LOGOUT ACTION SHEET */}
+
+      <CustomActionSheet
+        visible={logoutVisible}
+
+        onClose={() => setLogoutVisible(false)}
+
+        title="Logout"
+
+        message="Are you sure you want to logout?"
+
+        icon="log-out-outline"
+
+        cancelText="OK"
+
+        confirmText="Logout"
+
+        confirmColor={theme.accent}
+
+        onConfirm={handleLogout}
+
+      />
 
     </SafeAreaView>
 

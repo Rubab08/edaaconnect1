@@ -35,6 +35,8 @@ import DemoScreen from '../../app/demo';
 import TutorialScreen from '../../app/tutorial';
 import AccountSetup from '../../app/AccountSetup';
 import SplashScreen from '../../app/SplashScreen';
+import ForgotPasswordScreen from '../../app/ForgotPassword';
+import SetPasswordScreen from '../../app/SetPassword';
 
 
 const Stack = createNativeStackNavigator();
@@ -749,6 +751,22 @@ function HomeDrawer() {
           component={TutorialScreen}
           options={{
             headerShown: false,
+          }}
+        />
+
+        <Stack.Screen
+          name="ForgotPassword"
+          component={ForgotPasswordScreen}
+          options={{
+            headerShown:false,
+          }}
+          />
+
+          <Stack.Screen
+          name= "SetPassword"
+          component={SetPasswordScreen}
+          options={{
+            headerShown:false,
           }}
         />
 

@@ -984,7 +984,7 @@ const App = ({ navigation }) => {
 
                   <Text
                     style={{
-                      color: theme.danger,
+                      color: theme.text,
                       fontSize: theme.fonts.sizes.small,
                     }}
                   >

@@ -618,22 +618,24 @@ export default function LoginScreen({ navigation }) {
 
 
               {/* FORGOT PASSWORD COLOR */}
-              <Pressable
-                onPress={() =>
-                  Alert.alert(text.forgotPassword)
-                }
-                style={{ flexShrink: 1 }}
-              >
 
-                <Text
-                  style={{
-                    color: accentColor,
-                    fontSize: theme.fonts.sizes.medium,
-                    fontWeight: '500',
-                  }}
-                >
-                  {text.forgotPassword}
-                </Text>
+            <Pressable
+              onPress={()=> 
+              navigation.navigate('ForgotPassword')
+              }
+              style={{flexShrink:1}}
+              >
+              <Text
+              style={{
+              color: accentColor,
+              fontSize:theme.fonts.sizes.medium,
+              fontWeight: '500',
+
+              }}
+             >
+              {text.forgotPassword}
+
+             </Text>
 
               </Pressable>
 
