@@ -60,11 +60,14 @@ export default function SetPasswordScreen({
 
   const handleSetPassword = () => {
 
-    if (!isPasswordValid || !identity) return;
+    if (!isPasswordValid ) return;
 
     Keyboard.dismiss();
 
-    navigation.goBack();
+    navigation.reset({
+    index :0,
+    routes: [{name: 'Login'}],
+    });
 
   };
 
@@ -263,13 +266,13 @@ export default function SetPasswordScreen({
 
               onPress={handleSetPassword}
 
-              disabled={!isPasswordValid || !identity}
+              disabled={!isPasswordValid }
 
               style={[
                 styles.button,
                 {
                   opacity:
-                    isPasswordValid && identity ? 1 : 0.4,
+                    isPasswordValid ? 1 : 0.4,
                 },
               ]}
 

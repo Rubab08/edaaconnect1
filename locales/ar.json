@@ -73,6 +73,20 @@
     "profileLight": "فاتح",
     "profileDark": "داكن",
 
+    
+    "verificationSuccess": "تم التحقق بنجاح!",
+
+"otpVerifiedSuccessfully":" تم التحقق من رمز التحقق بنجاح.",
+
+"passwordResetSuccess":
+  " تمت إعادة تعيين كلمة المرور بنجاح!",
+
+"passwordUpdatedSuccessfully":
+  " تم تحديث كلمة المرور بنجاح.",
+
+"redirecting": " جارٍ الانتقال إلى تسجيل الدخول...",
+
+  
     "navHome": "الرئيسية",
     "navProfile": "الملف الشخصي",
     "navSettings": "الإعدادات",

@@ -1,8 +1,6 @@
-
 import React from 'react';
 
 import {
-
   View,
   Text,
   Pressable,
@@ -21,6 +19,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useAppTheme } from './theme/ThemeManager';
 
+
 export default function CustomActionSheet({
 
   visible,
@@ -34,6 +33,10 @@ export default function CustomActionSheet({
   confirmColor,
   children,
   showButtons = true,
+  footer,
+  sheetColor,
+  iconColor,
+  showHandle = false,
 
 }) {
 
@@ -56,101 +59,139 @@ export default function CustomActionSheet({
         style={[
           styles.sheet,
           {
-            paddingBottom: Math.max(insets.bottom, 25),
+              backgroundColor: sheetColor || theme.surfaceAlt,
+            paddingBottom: footer
+              ? 0
+              : Math.max(insets.bottom, 25),
           },
         ]}
       >
 
-        {/* ICON */}
+        {showHandle && <View style={styles.handle} />}
 
-        {icon && (
+        {/* MAIN CONTENT */}
 
-          <View style={styles.iconContainer}>
+        <View style={styles.sheetContent}>
 
-            <Ionicons
-              name={icon}
-              size={30}
-              color={theme.accent}
-            />
+          {/* ICON */}
 
-          </View>
+          {icon && (
 
-        )}
+            <View style={[
+              styles.iconContainer,
+              {
+                backgroundColor: sheetColor || theme.surfaceAlt,
+              },
+              
+              ]}>
 
+              <Ionicons
+                name={icon}
+                size={30}
+                color={iconColor}
+              />
 
-        {/* TITLE */}
+            </View>
 
-        {title && (
-
-          <Text style={styles.title}>
-            {title}
-          </Text>
-
-        )}
-
-
-        {/* MESSAGE */}
-
-        {message && (
-
-          <Text style={styles.message}>
-            {message}
-          </Text>
-
-        )}
+          )}
 
 
-        {/* CUSTOM CONTENT */}
+          {/* TITLE */}
 
-        {children && (
+          {title && (
 
-          <View style={{ width: '100%' }}>
+            <Text style={styles.title}>
 
-            {children}
+              {title}
 
-          </View>
+            </Text>
 
-        )}
-
-
-        {/* BUTTONS */}
-
-        {showButtons && (
-
-          <View style={styles.buttonContainer}>
-
-            <Pressable
-              style={styles.cancelButton}
-              onPress={onClose}
-            >
-
-              <Text style={styles.cancelText}>
-                {cancelText}
-              </Text>
-
-            </Pressable>
+          )}
 
 
-            {confirmText && (
+          {/* MESSAGE */}
+
+          {message && (
+
+            <Text style={styles.message}>
+
+              {message}
+
+            </Text>
+
+          )}
+
+
+          {/* CUSTOM CONTENT */}
+
+          {children && (
+
+            <View style={{ width: '100%' }}>
+
+              {children}
+
+            </View>
+
+          )}
+
+
+          {/* BUTTONS */}
+
+          {showButtons && (
+
+            <View style={styles.buttonContainer}>
 
               <Pressable
-                style={[
-                  styles.confirmButton,
-                  {
-                    backgroundColor:
-                      confirmColor || theme.accent,
-                  },
-                ]}
-                onPress={onConfirm}
+                style={styles.cancelButton}
+                onPress={onClose}
               >
 
-                <Text style={styles.confirmText}>
-                  {confirmText}
+                <Text style={styles.cancelText}>
+
+                  {cancelText}
+
                 </Text>
 
               </Pressable>
 
-            )}
+
+              {confirmText && (
+
+                <Pressable
+                  style={[
+                    styles.confirmButton,
+                    {
+                      backgroundColor:
+                        confirmColor || theme.accent,
+                    },
+                  ]}
+                  onPress={onConfirm}
+                >
+
+                  <Text style={styles.confirmText}>
+
+                    {confirmText}
+
+                  </Text>
+
+                </Pressable>
+
+              )}
+
+            </View>
+
+          )}
+
+        </View>
+
+
+        {/* FULL WIDTH FOOTER */}
+
+        {footer && (
+
+          <View style={styles.footer}>
+
+            {footer}
 
           </View>
 
@@ -168,12 +209,40 @@ export default function CustomActionSheet({
 const createStyles = (theme) => StyleSheet.create({
 
   sheet: {
-    backgroundColor: theme.surface,
+    width: '100%',
+    backgroundColor: theme.surfaceAlt,
+
     borderTopLeftRadius: 26,
     borderTopRightRadius: 26,
+
+    borderBottomLeftRadius: 0,
+    borderBottomRightRadius: 0,
+
+    paddingHorizontal: 0,
+    paddingTop: 0,
+
+    alignItems: 'center',
+  },
+
+  sheetContent: {
+    width: '100%',
     paddingHorizontal: 24,
     paddingTop: 16,
     alignItems: 'center',
+  },
+
+  handle: {
+    width: 36,
+    height: 4,
+    marginTop: 10,
+    borderRadius: 2,
+    backgroundColor: theme.muted,
+  },
+
+  footer: {
+    width: '100%',
+    alignSelf: 'stretch',
+    marginTop: 20,
   },
 
   iconContainer: {
@@ -195,7 +264,7 @@ const createStyles = (theme) => StyleSheet.create({
   },
 
   message: {
-    color: theme.muted,
+    color: theme.text,
     fontSize: theme.fonts.sizes.medium,
     textAlign: 'center',
     marginBottom: 20,

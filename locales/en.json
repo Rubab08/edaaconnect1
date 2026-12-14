@@ -66,6 +66,21 @@
     "profileLight": "Light",
     "profileDark": "Dark",
 
+
+   "verificationSuccess": "Successfully Verified!",
+
+"otpVerifiedSuccessfully":
+  "Your OTP has been verified successfully.",
+
+"passwordResetSuccess":
+  "Password Reset Successful!",
+
+"passwordUpdatedSuccessfully":
+  "Your password has been updated successfully.",
+
+"redirecting": "Redirecting to Login...",
+
+
     "navHome": "Home",
     "navProfile": "Profile",
     "navSettings": "Settings",
@@ -203,4 +218,5 @@
     "accountBankNameRequired": "Bank name is required",
     "accountNumberRequired": "Account number is required",
     "accountIbanRequired": "IBAN is required"
+
   }

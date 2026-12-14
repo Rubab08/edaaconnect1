@@ -1,35 +1,39 @@
-
-import React from 'react';
+import React, { useContext } from 'react';
 
 import {
   View,
   Text,
   Pressable,
   StyleSheet,
-  useWindowDimensions,
+  Platform,
 } from 'react-native';
 
 import Ionicons from '@expo/vector-icons/Ionicons';
 
-import { useAppTheme } from './theme/ThemeManager';
+import {
+  SafeAreaInsetsContext,
+} from 'react-native-safe-area-context';
+
 
 export default function CustomNumberKeyboard({
 
   onNumberPress,
   onDelete,
+  onCancel,
+  cancelText = 'Cancel',
   disabled = false,
 
 }) {
 
-  const { theme } = useAppTheme();
 
-  const { width } = useWindowDimensions();
+  const insets = useContext(SafeAreaInsetsContext);
 
-  const styles = createStyles(theme);
+  const bottomPadding = Math.max(
+    insets?.bottom ?? (Platform.OS === 'ios' ? 34 : 16),
+    10
+  );
 
-  const keyboardWidth = width - 48;
-
-  const keyWidth = (keyboardWidth - 20) / 3;
+  // KEYBOARD ROWS
 
   const keyboardRows = [
 
@@ -43,12 +47,15 @@ export default function CustomNumberKeyboard({
 
   ];
 
+
   return (
 
     <View
       style={[
         styles.keyboard,
-        { width: keyboardWidth },
+        {
+          paddingBottom: bottomPadding,
+        },
       ]}
     >
 
@@ -65,7 +72,9 @@ export default function CustomNumberKeyboard({
 
               key={index}
 
-              style={{ width: keyWidth }}
+              style={styles.key}
+
+              disabled={disabled || item === ''}
 
               onPress={() => {
 
@@ -90,14 +99,17 @@ export default function CustomNumberKeyboard({
                     styles.keyBox,
                     {
                       backgroundColor:
+
                         item === ''
                           ? 'transparent'
-                          : pressed
-                            ? theme.accent
-                            : theme.inputBackground,
 
-                      borderWidth:
-                        item === '' ? 0 : 1,
+                          : pressed
+                            ? '#A6AAB5'
+
+                            : item === 'delete'
+                              ? 'transparent'
+
+                              : '#575759',
                     },
                   ]}
                 >
@@ -106,8 +118,8 @@ export default function CustomNumberKeyboard({
 
                     <Ionicons
                       name="backspace-outline"
-                      size={26}
-                      color={theme.text}
+                      size={28}
+                      color="#ffff"
                     />
 
                   ) : (
@@ -132,38 +144,86 @@ export default function CustomNumberKeyboard({
 
       ))}
 
+
+      {/* CANCEL BUTTON */}
+
+      <Pressable
+        onPress={onCancel}
+        style={styles.cancelButton}
+      >
+
+        <Text style={styles.cancelText}>
+
+          {cancelText}
+
+        </Text>
+
+      </Pressable>
+
     </View>
 
   );
+
 }
 
 
-const createStyles = (theme) => StyleSheet.create({
+const styles = StyleSheet.create({
 
   keyboard: {
-    alignSelf: 'center',
-    marginTop: 20,
-    gap: 10,
+
+    width: '100%',
+
+    alignSelf: 'stretch',
+
+    backgroundColor: '#3b3c3e',
+
+    borderTopLeftRadius: 30,
+    borderTopRightRadius: 30,
+
+    borderBottomLeftRadius: 0,
+    borderBottomRightRadius: 0,
+
+    paddingTop: 24,
+    paddingHorizontal: 6,
+
+    margin: 0,
+
+    gap: 6,
+
   },
 
   row: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
-    gap: 10,
+    gap: 6,
+  },
+
+  key: {
+    flex: 1,
   },
 
   keyBox: {
     width: '100%',
-    height: 48,
-    borderRadius: 12,
-    borderColor: theme.border,
+    height: 50,
+    borderRadius: 10,
     alignItems: 'center',
     justifyContent: 'center',
   },
 
   keyText: {
-    color: theme.text,
-    fontSize: 24,
+    color: '#ffff',
+    fontSize: 26,
+    fontWeight: '400',
+  },
+
+  cancelButton: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 14,
+  },
+
+  cancelText: {
+    color: '#ffff',
+    fontSize: 16,
     fontWeight: '500',
   },
 

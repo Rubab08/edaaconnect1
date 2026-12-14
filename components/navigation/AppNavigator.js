@@ -37,6 +37,7 @@ import AccountSetup from '../../app/AccountSetup';
 import SplashScreen from '../../app/SplashScreen';
 import ForgotPasswordScreen from '../../app/ForgotPassword';
 import SetPasswordScreen from '../../app/SetPassword';
+import SuccessScreen from '../../app/SuccessScreen';
 
 
 const Stack = createNativeStackNavigator();
@@ -769,6 +770,15 @@ function HomeDrawer() {
             headerShown:false,
           }}
         />
+
+        <Stack.Screen
+        name= "Success"
+        component={SuccessScreen}
+        options={{
+          headerShown:false,
+          gestureEnabled:false,
+        }}
+    />
 
       </Stack.Navigator>
 

@@ -1,4 +1,3 @@
-
 import React, { useState, useRef } from 'react';
 
 import {
@@ -96,6 +95,8 @@ export default function ForgotPasswordScreen({ navigation }) {
 
     otpRef.current = '';
 
+    verifiedRef.current = false;
+
     setOtp('');
 
     setOtpError('');
@@ -108,8 +109,8 @@ export default function ForgotPasswordScreen({ navigation }) {
   const handleNumberPress = (number) => {
 
     if (
-      verifiedRef.current || //is otp already verified
-      otpRef.current.length >= 4  
+      verifiedRef.current ||
+      otpRef.current.length >= 4
     ) return;
 
     const newOTP = otpRef.current + number;
@@ -125,17 +126,25 @@ export default function ForgotPasswordScreen({ navigation }) {
 
     if (newOTP.length === 4) {
 
-      if (newOTP === correctOTP) {
+     if (newOTP === correctOTP) {
 
-        verifiedRef.current = true;
+  verifiedRef.current = true;
 
-        setOtpVisible(false);
+  setOtpVisible(false);
 
-        navigation.replace('SetPassword', {
-          identity: identity,
-        });
+  navigation.replace('Success', {
 
-      } else {
+    title: t('verificationSuccess'),
+
+    message: t('otpVerifiedSuccessfully'),
+
+    nextScreen: 'SetPassword',
+
+    duration: 3000,
+
+  });
+
+} else {
 
         setOtpError(t('incorrectOtp'));
 
@@ -252,7 +261,9 @@ export default function ForgotPasswordScreen({ navigation }) {
             style={[
               styles.inputContainer,
               {
-                flexDirection: isRtl ? 'row-reverse' : 'row',
+                flexDirection: isRtl
+                  ? 'row-reverse'
+                  : 'row',
               },
             ]}
           >
@@ -323,6 +334,30 @@ export default function ForgotPasswordScreen({ navigation }) {
 
         showButtons={false}
 
+        showHandle
+
+        sheetColor={theme.action}
+        iconColor={theme.text}
+
+
+        /* FULL WIDTH KEYBOARD FOOTER */
+
+        footer={
+
+          <CustomNumberKeyboard
+
+            onNumberPress={handleNumberPress}
+
+            onDelete={handleDelete}
+
+            onCancel={closeOTP}
+
+            cancelText={t('cancel')}
+
+          />
+
+        }
+
       >
 
         {/* FOUR OTP BOXES */}
@@ -338,9 +373,7 @@ export default function ForgotPasswordScreen({ navigation }) {
                 {
                   borderColor: otpError
                     ? theme.danger
-                    : otp.length === index || otp[index] 
-                      ? theme.accent
-                      : theme.border,
+                    : theme.text,
                 },
               ]}
             >
@@ -383,39 +416,6 @@ export default function ForgotPasswordScreen({ navigation }) {
           </View>
 
         )}
-
-
-        {/* CUSTOM KEYBOARD */}
-
-        <CustomNumberKeyboard
-
-          onNumberPress={handleNumberPress}
-
-          onDelete={handleDelete}
-
-        />
-
-
-        {/* CLOSE BUTTON */}
-
-        <Pressable
-          onPress={closeOTP}
-          style={{ marginTop: 18, padding: 8 }}
-        >
-
-          <Text
-            style={{
-              color: theme.muted,
-              textAlign: 'center',
-              fontSize: theme.fonts.sizes.medium,
-            }}
-          >
-
-            {t('cancel')}
-
-          </Text>
-
-        </Pressable>
 
       </CustomActionSheet>
 

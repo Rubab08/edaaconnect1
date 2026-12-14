@@ -14,6 +14,7 @@ export const DarkMode = {
   inputBackground: '#0c223a',
   placeholder: '#a3afbc',
   navBackground: '#0a1128',
+  action:'#3b3c3e',
 
   
   onboardingBackground: '#0B2044',
