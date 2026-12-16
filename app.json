@@ -8,9 +8,11 @@
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.rubab11.testapp"
     },
     "android": {
+      "googleServicesFile": "./google-services.json",
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/android-icon-foreground.png",
@@ -29,12 +31,29 @@
     "plugins": [
       "expo-status-bar",
       "@react-native-community/datetimepicker",
+       [
+  "expo-build-properties",
+  {
+    "android": {
+      "usesCleartextTraffic": true
+    }
+  }
+],
+
+
+
+      "expo-notifications",
       [
         "expo-local-authentication",
         {
           "faceIDPermission": "Allow Edaa Connect to use Face ID."
         }
-      ]
+        
+      ],
+
+      "expo-font",
+      "expo-build-properties"
+      
     ],
     "owner": "rubab11",
     "extra": {

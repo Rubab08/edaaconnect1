@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "703652050608",
+    "project_id": "my-app-b6116",
+    "storage_bucket": "my-app-b6116.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:703652050608:android:e5d4297f97bc6af42fed75",
+        "android_client_info": {
+          "package_name": "com.rubab11.testapp"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "703652050608-unfk7anku3v60d0ncflnll00p9prgfb2.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAjNH2QBK9jp7wzSzbArgD2sAT5dRc7ScI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "703652050608-unfk7anku3v60d0ncflnll00p9prgfb2.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

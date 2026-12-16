@@ -135,6 +135,7 @@ export default function OnboardingScreen({ navigation }) {
 
         </View>
 
+
         <View
           style={{
             width: '100%',

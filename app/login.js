@@ -16,7 +16,6 @@ import {
 } from 'react-native';
 
 import { postRequest } from '../components/mainURL.js';
-import { LOGIN_USER } from '../components/EndPoints.js';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useUser } from '../components/providers/UserContext';
@@ -24,6 +23,11 @@ import { useTranslation } from '../components/providers/LanguageContext';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as LocalAuthentication from 'expo-local-authentication';
 import { useLoading } from '../components/providers/LoadingContext';
+import { registerForPushNotifications } from '../services/NotificationService';
+import {
+  LOGIN_USER,
+  REGISTER_DEVICE
+} from '../components/EndPoints';
 
 
 function BrandMark({ theme }) {
@@ -222,6 +226,63 @@ export default function LoginScreen({ navigation }) {
 
         setNin(identity.trim());
 
+      const authToken = response.data?.authToken;
+
+
+// REGISTER DEVICE FOR PUSH NOTIFICATIONS
+
+registerForPushNotifications()
+
+  .then(async (fcmToken) => {
+
+    if (!fcmToken) {
+
+      console.log('FCM token not available');
+
+      return;
+
+    }
+
+    if (!authToken) {
+
+      console.log('Authentication token not available');
+
+      return;
+
+    }
+
+    await postRequest(
+
+      REGISTER_DEVICE,
+
+      {
+        fcmToken: fcmToken,
+      },
+
+      {
+        headers: {
+
+          Authorization: `Bearer ${authToken}`,
+
+        },
+      }
+
+    );
+
+    console.log('FCM token saved successfully');
+
+  })
+
+  .catch((error) => {
+
+    console.log(
+      'Device registration failed:',
+      error.message
+    );
+
+  });
+
+
         await AsyncStorage.setItem(
           'saved_identity',
           identity.trim()
@@ -239,7 +300,10 @@ export default function LoginScreen({ navigation }) {
 
         if (hasSeenTutorial === 'true') {
 
-          navigation.replace('stats');
+            navigation.replace('Home', {
+        screen: 'Stats',
+    });
+
 
         } else {
 
