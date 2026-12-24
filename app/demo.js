@@ -6,6 +6,7 @@ import {
   Text,
   ScrollView,
   ActivityIndicator,
+  Pressable,
 } from 'react-native';
 
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -283,6 +284,37 @@ const Demo = ({ navigation }) => {
 
         </View>
 
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => navigation.navigate('LiveChart')}
+          style={{
+            alignSelf: 'center',
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'center',
+            backgroundColor: theme.accent,
+            borderRadius: 10,
+            paddingHorizontal: 20,
+            paddingVertical: 12,
+            marginTop: 20,
+          }}
+        >
+          <Ionicons
+            name="pulse-outline"
+            size={20}
+            color="#FFFFFF"
+            style={{ marginRight: 8 }}
+          />
+          <Text
+            style={{
+              color: '#FFFFFF',
+              fontSize: 16,
+              fontWeight: '600',
+            }}
+          >
+            Live Chart
+          </Text>
+        </Pressable>
 
       </ScrollView>
 

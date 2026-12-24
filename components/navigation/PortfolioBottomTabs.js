@@ -65,9 +65,9 @@ export default function PortfolioBottomTabs({ navigation }) {
     },
 
      {
-      label: t('navDemo'),
-      icon: 'layers-outline',
-      route: '',
+      label: 'Feed',
+      icon: 'images-outline',
+      route: 'InstaFeed',
     },
     
     {

@@ -38,6 +38,8 @@ import SplashScreen from '../../app/SplashScreen';
 import ForgotPasswordScreen from '../../app/ForgotPassword';
 import SetPasswordScreen from '../../app/SetPassword';
 import SuccessScreen from '../../app/SuccessScreen';
+import InstaFeedScreen from '../../app/InstaFeedScreen';
+import LiveChartScreen from '../../app/LiveChart';
 
 
 const Stack = createNativeStackNavigator();
@@ -779,6 +781,33 @@ function HomeDrawer() {
           gestureEnabled:false,
         }}
     />
+    <Stack.Screen
+          name="InstaFeed"
+          component={InstaFeedScreen}
+          options={{
+            headerShown: true,
+            headerTitle: 'Feed',
+            headerStyle: {
+              backgroundColor: '#1A1B41',
+            },
+            headerTintColor: 'white',
+          }}
+        />
+
+        <Stack.Screen
+        name="LiveChart"
+        component={LiveChartScreen}
+        options={{
+        headerShown: true,
+        headerTitle:'Real-Time Data',
+        headerStyle:{
+          backgroundColor: '#1A1B41',
+
+        },
+        headerTintColor: 'white',
+
+        }}
+        />
 
       </Stack.Navigator>
 
