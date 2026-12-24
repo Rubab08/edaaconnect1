@@ -1,4 +1,6 @@
+
 require('dotenv').config();
+
 const jwt = require('jsonwebtoken');
 const express = require('express');
 const sql = require('mssql');
@@ -8,6 +10,8 @@ const { Server } = require('socket.io');
 const multer = require('multer');
 const path = require('path');
 const fs = require('fs');
+const WebSocket = require('ws');
+
 
 
 // FIREBASE ADMIN SDK
@@ -40,7 +44,106 @@ console.log('Firebase Admin initialized successfully');
 
 
 
-// SEND REMOTE PUSH NOTIFICATION
+// EXPRESS SERVER
+
+
+const app = express();
+
+app.use(cors());
+
+app.use(express.json());
+
+
+
+// JWT AUTHENTICATION MIDDLEWARE
+
+const authenticateToken = (req, res, next) => {
+
+    const authHeader = req.headers.authorization;
+
+    if (!authHeader?.startsWith('Bearer ')) {
+
+        return res.status(401).json({
+            message: 'Authentication token required',
+        });
+
+    }
+
+    const token = authHeader.split(' ')[1];
+
+    try {
+
+        const decoded = jwt.verify(
+            token,
+            process.env.JWT_SECRET,
+            {
+                algorithms: ['HS256'],
+            }
+        );
+
+        req.user = decoded;
+
+        next();
+
+    } catch (error) {
+
+        return res.status(401).json({
+            message: 'Invalid or expired token',
+        });
+
+    }
+
+};
+
+
+
+// HTTP SERVER AND SOCKET.IO
+
+const server = http.createServer(app);
+
+const io = new Server(server, {
+
+    cors: {
+        origin: '*',
+        methods: ['GET', 'POST'],
+    },
+
+});
+
+const connectedUsers = {};
+
+
+// MS SQL DATABASE CONFIGURATION
+
+
+const dbConfig = {
+
+    user: 'sa',
+
+    password: process.env.DB_PASSWORD,
+
+    server: 'localhost',
+
+    database: 'my_app',
+
+    port: 1433,
+
+    options: {
+        encrypt: true,
+        trustServerCertificate: true,
+    },
+
+};
+
+
+// GLOBAL SQL CONNECTION POOL
+
+const appPool = new sql.ConnectionPool(dbConfig);
+
+
+
+// FIREBASE REMOTE PUSH NOTIFICATIONS
+
 
 const listenForNotifications = () => {
 
@@ -74,8 +177,7 @@ const listenForNotifications = () => {
 
                     try {
 
-                        const notification =
-                            change.doc.data();
+                        const notification = change.doc.data();
 
                         const {
                             userId,
@@ -98,7 +200,7 @@ const listenForNotifications = () => {
 
                         }
 
-                        // Get FCM tokens from MSSQL
+                        // Get FCM tokens from SQL
 
                         const result = await appPool.request()
 
@@ -112,7 +214,6 @@ const listenForNotifications = () => {
 
                                 SELECT FCMToken
                                 FROM DeviceTokens
-
                                 WHERE IdentityNumber = @identity
 
                             `);
@@ -129,21 +230,18 @@ const listenForNotifications = () => {
 
                         }
 
-
                         // Send notification to registered devices
 
                         for (const device of result.recordset) {
 
+                            if (!device.FCMToken) continue;
+
                             try {
 
                                 await sendPushNotification(
-
                                     device.FCMToken,
-
                                     title,
-
                                     body
-
                                 );
 
                             } catch (error) {
@@ -186,93 +284,236 @@ const listenForNotifications = () => {
 };
 
 
-// EXPRESS SERVER
 
-const app = express();
+// SEND PUSH NOTIFICATION
 
-app.use(cors());
+const sendPushNotification = async (
+    fcmToken,
+    title,
+    body
+) => {
 
-app.use(express.json());
+    const message = {
 
-// JWT AUTHENTICATION MIDDLEWARE
+        token: fcmToken,
 
-const authenticateToken = (req, res, next) => {
+        notification: {
+            title,
+            body,
+        },
 
-    const authHeader = req.headers.authorization;
+        android: {
+            priority: 'high',
+            notification: {
+                channelId: 'profile-channel',
+            },
+        },
 
-    if (!authHeader?.startsWith('Bearer ')) {
+    };
 
-        return res.status(401).json({
-
-            message: 'Authentication token required',
-
-        });
-
-    }
-
-    const token = authHeader.split(' ')[1];
-
-    try {
-
-        const decoded = jwt.verify(
-
-            token,
-
-            process.env.JWT_SECRET,
-
-            {
-                algorithms: ['HS256'],
-            }
-
-        );
-
-        req.user = decoded;
-
-        next();
-
-    } catch (error) {
-
-        return res.status(401).json({
-
-            message: 'Invalid or expired token',
-
-        });
-
-    }
+    return await messaging.send(message);
 
 };
 
 
 
+// BINANCE CONFIGURATION
 
-// HTTP SERVER AND SOCKET.IO
 
-const server = http.createServer(app);
+const allowedIntervals = [
+    '1m',
+    '5m',
+    '15m',
+    '1h',
+    '4h',
+    '1d',
+    '1w',
+    '1M',
+];
 
-const io = new Server(server, {
 
-    cors: {
+// Store separate Binance streams for each interval
 
-        origin: '*',
+const binanceStreams = new Map();
 
-        methods: ['GET', 'POST'],
 
-    },
 
-});
+// BINANCE REAL-TIME WEBSOCKET STREAM
 
-const connectedUsers = {};
+
+const startBinanceStream = (interval) => {
+
+    // Check valid interval
+
+    if (!allowedIntervals.includes(interval)) {
+
+        console.log(
+            'Invalid Binance interval:',
+            interval
+        );
+
+        return;
+
+    }
+
+    // Avoid duplicate streams
+
+    if (binanceStreams.has(interval)) {
+
+        console.log(
+            `Binance ${interval} stream already running`
+        );
+
+        return;
+
+    }
+
+    const stream = {
+        ws: null,
+        reconnectTimer: null,
+    };
+
+    binanceStreams.set(interval, stream);
+
+
+    // Connect to Binance
+
+    const connect = () => {
+
+        if (binanceStreams.get(interval) !== stream) {
+            return;
+        }
+
+        const url =
+            `wss://stream.binance.com:9443/ws/btcusdt@kline_${interval}`;
+
+        const ws = new WebSocket(url);
+
+        stream.ws = ws;
+
+
+        // CONNECTION OPEN
+
+        ws.on('open', () => {
+
+            console.log(
+                `Connected to Binance BTC/USDT (${interval})`
+            );
+
+        });
+
+
+        // RECEIVE LIVE DATA
+
+        ws.on('message', (data) => {
+
+            try {
+
+                const parsed = JSON.parse(data);
+
+                const kline = parsed.k;
+
+                if (!kline) return;
+
+                
+const livePoint = {
+
+    symbol: parsed.s,
+
+    timestamp: kline.t,
+
+    open: parseFloat(kline.o),
+
+    high: parseFloat(kline.h),
+
+    low: parseFloat (kline.l),
+
+    close: parseFloat (kline.o),
+    
+    value: parseFloat (kline.o),
+
+    isClosed: kline.x,
+
+    interval: interval,
+
+};
+
+      // Send candle updates to clients in this interval room
+
+        io.to(`binance_${interval}`).emit(
+       'binance_price_update',
+        livePoint
+          );
+
+
+            } catch (err) {
+
+                console.error(
+                    'Binance message parse error:',
+                    err.message
+                );
+
+            }
+
+        });
+
+
+        // CONNECTION CLOSED
+
+        ws.on('close', () => {
+
+            console.log(
+                `Binance ${interval} stream closed`
+            );
+
+            // Reconnect only if stream still exists
+
+            if (binanceStreams.get(interval) === stream) {
+
+                stream.reconnectTimer = setTimeout(() => {
+
+                    connect();
+
+                }, 3000);
+
+            }
+
+        });
+
+
+        // CONNECTION ERROR
+
+        ws.on('error', (err) => {
+
+            console.error(
+                `Binance ${interval} WebSocket error:`,
+                err.message
+            );
+
+        });
+
+    };
+
+
+    connect();
+
+};
 
 
 
 // SOCKET.IO CONNECTION
 
+
 io.on('connection', (socket) => {
 
-    console.log(`User connected: ${socket.id}`);
+    console.log(
+        `User connected: ${socket.id}`
+    );
 
 
-    // REGISTER USER
+
+    // REGISTER USER FOR CHAT
+    
 
     socket.on('register_user', (userId) => {
 
@@ -290,7 +531,8 @@ io.on('connection', (socket) => {
     });
 
 
-    // SEND MESSAGE
+    
+    // SEND CHAT MESSAGE
 
     socket.on('send_message', (data) => {
 
@@ -313,15 +555,59 @@ io.on('connection', (socket) => {
     });
 
 
+    // --------------------------------------
+    // BINANCE INTERVAL SELECTION
+    // --------------------------------------
+
+    socket.on('change_interval', (interval) => {
+
+        if (!allowedIntervals.includes(interval)) {
+
+            console.log(
+                'Invalid Binance interval:',
+                interval
+            );
+
+            return;
+
+        }
+
+        // Leave previous interval room
+
+        if (socket.data.binanceInterval) {
+
+            socket.leave(
+                `binance_${socket.data.binanceInterval}`
+            );
+
+        }
+
+        // Join selected interval room
+
+        socket.join(`binance_${interval}`);
+
+        socket.data.binanceInterval = interval;
+
+        console.log(
+            `Socket ${socket.id} selected Binance interval: ${interval}`
+        );
+
+        // Start stream if not already running
+
+        startBinanceStream(interval);
+
+    });
+
+
+    // --------------------------------------
     // DISCONNECT USER
+    // --------------------------------------
 
     socket.on('disconnect', () => {
 
         const disconnectedUserId =
             Object.keys(connectedUsers).find(
-
                 key => connectedUsers[key] === socket.id
-
             );
 
         if (disconnectedUserId) {
@@ -343,84 +629,13 @@ io.on('connection', (socket) => {
 });
 
 
-
-// MS SQL DATABASE CONFIGURATION
-
-const dbConfig = {
-
-    user: 'sa',
-
-    password: process.env.DB_PASSWORD,
-
-    server: 'localhost',
-
-    database: 'my_app',
-
-    port: 1433,
-
-    options: {
-
-        encrypt: true,
-
-        trustServerCertificate: true,
-
-    },
-
-};
-
-
-// CREATE GLOBAL CONNECTION POOL
-
-const appPool = new sql.ConnectionPool(dbConfig);
-
-
-
-// START BACKEND SERVER
-
-appPool.connect().then(() => {
-
-    console.log(
-        'Connected to MS SQL Database successfully!'
-    );
-
-    const PORT = 3000;
-
-    server.listen(PORT, '0.0.0.0', () => {
-
-        console.log(
-            `Backend & Socket.IO server running on port ${PORT}`
-        );
-
-
-        // START FIRESTORE NOTIFICATION LISTENER
-
-        listenForNotifications();
-
-        console.log(
-            'Firestore notification listener started'
-        );
-
-    });
-
-}).catch(err => {
-
-    console.error(
-        'Database connection failed at startup:',
-        err
-    );
-
-});
-
 // ==========================================
 // REGISTER FCM DEVICE TOKEN API
 // ==========================================
 
 app.post(
-
     '/api/register-device',
-
     authenticateToken,
-
     async (req, res) => {
 
         try {
@@ -436,9 +651,7 @@ app.post(
             ) {
 
                 return res.status(400).json({
-
                     message: 'Valid FCM token required',
-
                 });
 
             }
@@ -489,12 +702,12 @@ app.post(
 
                 `);
 
-            console.log('FCM device registered successfully');
+            console.log(
+                'FCM device registered successfully'
+            );
 
             res.status(200).json({
-
                 message: 'Device registered successfully',
-
             });
 
         } catch (error) {
@@ -505,20 +718,18 @@ app.post(
             );
 
             res.status(500).json({
-
                 message: 'Device registration failed',
-
             });
 
         }
 
     }
-
 );
 
 
-
-// REGISTER USER API
+// ==========================================
+// LOGIN API - JWT AUTHENTICATION
+// ==========================================
 
 app.post('/api/login', async (req, res) => {
 
@@ -545,10 +756,10 @@ app.post('/api/login', async (req, res) => {
 
             .query(`
 
-                SELECT * FROM Users
+                SELECT *
+                FROM Users
 
                 WHERE [Identity] = @identity
-
                 AND Password = @password
 
             `);
@@ -556,8 +767,6 @@ app.post('/api/login', async (req, res) => {
         if (result.recordset.length > 0) {
 
             const user = result.recordset[0];
-
-            // Generate JWT authentication token
 
             const authToken = jwt.sign(
 
@@ -585,44 +794,50 @@ app.post('/api/login', async (req, res) => {
         } else {
 
             res.status(401).json({
-
                 message: 'Invalid credentials',
-
             });
 
         }
 
     } catch (err) {
 
-        console.error('Login error:', err);
+        console.error(
+            'Login error:',
+            err
+        );
 
-        res.status(500).send('Database error');
+        res.status(500).send(
+            'Database error'
+        );
 
     }
 
 });
 
 
-
-
-
+// ==========================================
 // GET USERS API
+// ==========================================
 
 app.get('/api/get-users', async (req, res) => {
 
     try {
 
         const result = await appPool.request()
-
             .query('SELECT * FROM Users');
 
         res.json(result.recordset);
 
     } catch (err) {
 
-        console.error('Select error:', err);
+        console.error(
+            'Select error:',
+            err
+        );
 
-        res.status(500).send('Database error');
+        res.status(500).send(
+            'Database error'
+        );
 
     }
 
@@ -638,16 +853,20 @@ app.get('/api/get-department', async (req, res) => {
     try {
 
         const result = await appPool.request()
-
             .query('SELECT * FROM department');
 
         res.json(result.recordset);
 
     } catch (err) {
 
-        console.error('Select error:', err);
+        console.error(
+            'Select error:',
+            err
+        );
 
-        res.status(500).send('Database error');
+        res.status(500).send(
+            'Database error'
+        );
 
     }
 
@@ -681,9 +900,7 @@ app.post('/api/department', async (req, res) => {
             `);
 
         res.status(201).json({
-
             message: 'department saved successfully',
-
         });
 
     } catch (err) {
@@ -693,73 +910,9 @@ app.post('/api/department', async (req, res) => {
             err
         );
 
-        res.status(500).send('Database error');
-
-    }
-
-});
-
-
-// ==========================================
-// LOGIN API
-// ==========================================
-
-app.post('/api/login', async (req, res) => {
-
-    try {
-
-        const {
-            identity,
-            password,
-        } = req.body;
-
-        const result = await appPool.request()
-
-            .input(
-                'identity',
-                sql.NVarChar,
-                identity
-            )
-
-            .input(
-                'password',
-                sql.NVarChar,
-                password
-            )
-
-            .query(`
-
-                SELECT * FROM Users
-
-                WHERE [Identity] = @identity
-
-                AND Password = @password
-
-            `);
-
-        if (result.recordset.length > 0) {
-
-            res.status(200).json({
-
-                message: 'Login successful',
-
-            });
-
-        } else {
-
-            res.status(401).json({
-
-                message: 'invalid credentials',
-
-            });
-
-        }
-
-    } catch (err) {
-
-        console.error('Login error:', err);
-
-        res.status(500).send('Database error');
+        res.status(500).send(
+            'Database error'
+        );
 
     }
 
@@ -803,27 +956,23 @@ app.get('/api/portfolio-stats', async (req, res) => {
             const total = cash + holding;
 
             const cashPct = total > 0
-
                 ? ((cash / total) * 100).toFixed(0)
-
                 : 0;
 
             const holdingPct = total > 0
-
                 ? ((holding / total) * 100).toFixed(0)
-
                 : 0;
 
             res.status(200).json([
 
                 {
                     label: 'Cash',
-                    value: cashPct,
+                    value: Number(cashPct),
                 },
 
                 {
                     label: 'Holding',
-                    value: holdingPct,
+                    value: Number(holdingPct),
                 },
 
             ]);
@@ -831,9 +980,7 @@ app.get('/api/portfolio-stats', async (req, res) => {
         } else {
 
             res.status(404).json({
-
                 message: 'Portfolio not found',
-
             });
 
         }
@@ -845,16 +992,18 @@ app.get('/api/portfolio-stats', async (req, res) => {
             err
         );
 
-        res.status(500).send('Database error');
+        res.status(500).send(
+            'Database error'
+        );
 
     }
 
 });
 
 
-// ==========================================
+
 // DEMO API
-// ==========================================
+
 
 app.get('/api/get-demo', async (req, res) => {
 
@@ -890,16 +1039,117 @@ app.get('/api/get-demo', async (req, res) => {
             err
         );
 
-        res.status(500).send('Database error');
+        res.status(500).send(
+            'Database error'
+        );
 
     }
 
 });
 
 
-// ==========================================
+// BINANCE LIVE CHART HISTORY API
+
+app.get('/api/binance-history', async (req, res) => {
+
+    try {
+
+        const symbol = (
+            req.query.symbol || 'BTCUSDT'
+        ).toUpperCase();
+
+        const interval = req.query.interval || '1m';
+
+
+        // Check valid interval
+
+        if (!allowedIntervals.includes(interval)) {
+
+            return res.status(400).json({
+                error: 'Invalid Binance interval',
+            });
+
+        }
+
+
+        // Fetch historical candles from Binance
+
+        const response = await fetch(
+
+            `https://api.binance.com/api/v3/klines?symbol=${symbol}&interval=${interval}&limit=100`
+
+        );
+
+
+        if (!response.ok) {
+
+            const errorData = await response.json();
+
+            console.error(
+                'Binance API error:',
+                errorData
+            );
+
+            return res.status(response.status).json({
+                error: 'Failed to fetch Binance history',
+            });
+
+        }
+
+
+        const rawData = await response.json();
+
+
+        if (!Array.isArray(rawData)) {
+
+            throw new Error(
+                'Invalid response received from Binance'
+            );
+
+        }
+
+
+        // Convert Binance data into candle format
+
+        const formattedData = rawData.map(item => ({
+
+            timestamp: item[0],
+
+            open: parseFloat(item[1]),
+
+            high: parseFloat(item[2]),
+
+            low: parseFloat(item[3]),
+
+            close: parseFloat(item[4]),
+
+            value: parseFloat(item[4]),
+
+        }));
+
+
+        res.status(200).json(formattedData);
+
+
+    } catch (err) {
+
+        console.error(
+            'Binance history error:',
+            err.message
+        );
+
+        res.status(500).json({
+            error: 'Failed to fetch Binance history',
+        });
+
+    }
+
+});
+
+
+
 // PROFILE PICTURE UPLOAD CONFIGURATION
-// ==========================================
+
 
 const uploadDir = path.join(
     __dirname,
@@ -934,12 +1184,8 @@ const storage = multer.diskStorage({
     filename: (req, file, cb) => {
 
         cb(
-
             null,
-
-            Date.now() +
-            path.extname(file.originalname)
-
+            Date.now() + path.extname(file.originalname)
         );
 
     },
@@ -947,9 +1193,7 @@ const storage = multer.diskStorage({
 });
 
 const upload = multer({
-
     storage: storage,
-
 });
 
 
@@ -958,11 +1202,8 @@ const upload = multer({
 // ==========================================
 
 app.post(
-
     '/api/upload-profile-pic',
-
     upload.single('photo'),
-
     async (req, res) => {
 
         try {
@@ -980,9 +1221,7 @@ app.post(
             if (!req.file) {
 
                 return res.status(400).json({
-
                     message: 'No file uploaded',
-
                 });
 
             }
@@ -1042,5 +1281,48 @@ app.post(
         }
 
     }
-
 );
+
+
+// ==========================================
+// START BACKEND SERVER
+// ==========================================
+
+appPool.connect()
+
+    .then(() => {
+
+        console.log(
+            'Connected to MS SQL Database successfully!'
+        );
+
+        const PORT = 3000;
+
+        server.listen(PORT, '0.0.0.0', () => {
+
+            console.log(
+                `Backend & Socket.IO server running on port ${PORT}`
+            );
+
+            // Start Firestore notification listener
+
+            listenForNotifications();
+
+            console.log(
+                'Firestore notification listener started'
+            );
+
+            // Binance streams start when an app selects an interval
+
+        });
+
+    })
+
+    .catch(err => {
+
+        console.error(
+            'Database connection failed at startup:',
+            err
+        );
+
+    });
