@@ -428,9 +428,9 @@ const livePoint = {
 
     low: parseFloat (kline.l),
 
-    close: parseFloat (kline.o),
+    close: parseFloat (kline.c),
     
-    value: parseFloat (kline.o),
+    value: parseFloat (kline.c),
 
     isClosed: kline.x,
 
