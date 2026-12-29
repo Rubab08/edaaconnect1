@@ -8,7 +8,7 @@ import {
   TouchableOpacity,
   Dimensions,
 } from 'react-native';
-import Svg, { Line, Rect } from 'react-native-svg';
+import Svg, { Line, Rect, Polyline } from 'react-native-svg';
 import { PinchGestureHandler, State } from 'react-native-gesture-handler';
 import { io } from 'socket.io-client';
 
@@ -101,6 +101,75 @@ function CandlestickChart({ data, interval }) {
         (chartHeight - chartPadding * 2)
     );
   };
+
+  
+// MA calcuation 
+ const calculateMA = (data, period = 20)=> {
+
+ return data.map((candle, index)=>{
+ if(index < period - 1 )return null; //if there are 20 candles
+  
+ const prices = data
+ .slice(index - period + 1, index + 1) // (0,20)
+ .map(item => Number(item.close));
+
+ const average = 
+ prices.reduce((sum, price) => sum + price, 0)/ period; // add all the prices and divide by 20
+ return average;
+
+ }
+ );
+ };
+
+ // calculate EMA
+
+ const calculateEMA = (data, period = 20) => {
+  if (data.length < period) return[];
+  const multiplier = 2 / (period + 1);
+  
+  const firstPrices = data
+  .slice(0, period)
+  .map(candle => Number(candle.close));
+
+  let previousEMA =
+  firstPrices.reduce((sum, price)=> sum + price, 0)/period;
+  
+  const emaValues = Array(period - 1).fill(null);
+  emaValues.push(previousEMA);
+  for (let i = period; i < data.length; i++){
+    const currentPrice = Number(data[i].close);
+    const currentEMA = 
+    currentPrice * multiplier + previousEMA * (1 - multiplier);
+    emaValues.push(currentEMA);
+    previousEMA = currentEMA;
+  
+  }
+  return emaValues;
+ };
+   
+
+ const maValues = calculateMA(data, 20);
+const emaValues = calculateEMA(data, 20);
+
+const createLinePoints = (values) =>
+  values
+    .map((value, index) => {
+      
+      if (value === null || value === undefined) return null;
+
+      const x =
+        chartPadding + index * candleStep + candleWidth / 2;
+
+      const y = getY(value);
+
+      return `${x},${y}`;
+    })
+    .filter(Boolean)
+    .join(' ');
+
+const maPoints = createLinePoints(maValues);
+const emaPoints = createLinePoints(emaValues);
+   
 
   // Format Y-axis prices
   const formatPrice = (price) => {
@@ -423,6 +492,28 @@ function CandlestickChart({ data, interval }) {
                       );
                     })}
 
+                    {/*MA LINE BLUE*/}
+                    {maPoints.length > 0 && (
+                      <Polyline
+                      points={maPoints}
+                      fill= "none"
+                      stroke="#3B82F6"
+                      strokeWidth={2}
+                      /> 
+                    )
+                    }
+
+                    {/*EMA LINE YELLOW*/}
+                    {emaPoints.length > 0 && (
+                      <Polyline
+                      points={emaPoints}
+                      fill="none"
+                      stroke="#EAB308"
+                      strokeWidth={2}
+                      />
+                    )
+                    }
+
                     {/* Divider line above the X-axis */}
                     <Line
                       x1={0}
@@ -432,7 +523,25 @@ function CandlestickChart({ data, interval }) {
                       stroke="#2B3139"
                       strokeWidth={1}
                     />
-                  </Svg>
+                  </Svg> 
+                         <View style={styles.legendItem}>
+                   <View style={{
+                 width: 18,
+               height: 3,
+             backgroundColor: '#3B82F6'
+             }} />
+               <Text style={styles.legendText}>MA 20</Text>
+                     </View>
+
+                <View style={styles.legendItem}>
+                <View style={{
+                width: 18,
+                height: 3,
+                backgroundColor: '#EAB308'
+                    }} />
+              <Text style={styles.legendText}>EMA 20</Text>
+               </View>
+                  
 
                   {/* Invisible tap areas over each candle column */}
                   {data.map((candle, index) => {
@@ -524,8 +633,11 @@ function CandlestickChart({ data, interval }) {
                   )}
                 </View>
               </View>
+
+
             </ScrollView>
           </View>
+
         </PinchGestureHandler>
 
         {/* FIXED Y AXIS */}
