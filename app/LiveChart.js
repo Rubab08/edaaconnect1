@@ -692,7 +692,9 @@ const emaPoints = createLinePoints(emaValues);
 }
 
 // MAIN SCREEN
-export default function LiveChartScreen() {
+export default function LiveChartScreen({ route }) {
+
+  const symbol = route.params?.symbol || 'BTCUSDT';
   const [chartData, setChartData] = useState([]);
   const [livePrice, setLivePrice] = useState(null);
   const [interval, setInterval] = useState('1m');
@@ -705,7 +707,7 @@ export default function LiveChartScreen() {
 
     // Fetch historical candlestick data
     fetch(
-      `${BACKEND_URL}/api/binance-history?symbol=BTCUSDT&interval=${interval}`
+      `${BACKEND_URL}/api/binance-history?symbol=${symbol}&interval=${interval}`
     )
       .then(res => {
         if (!res.ok) {
@@ -730,10 +732,16 @@ export default function LiveChartScreen() {
     // Connect Socket.IO
     const socket = io(BACKEND_URL);
 
-    socket.on('connect', () => {
-      console.log('Socket connected:', socket.id);
-      socket.emit('change_interval', interval);
-    });
+   socket.on('connect', () => {
+
+  console.log('Socket connected:', socket.id);
+
+  socket.emit('change_market', {
+    symbol: symbol,
+    interval: interval,
+  });
+
+});
 
     // Receive live updates
     socket.on('binance_price_update', (point) => {
@@ -779,14 +787,16 @@ export default function LiveChartScreen() {
     return () => {
       socket.disconnect();
     };
-  }, [interval]);
+  }, [interval,symbol]);
 
   // Loading screen
   if (loading || chartData.length === 0) {
     return (
       <View style={styles.center}>
         <ActivityIndicator size="large" color="#8b3dff" />
-        <Text style={styles.loadingText}>Loading BTC/USDT chart...</Text>
+        <Text style={styles.loadingText}>
+  Loading {symbol} chart...
+</Text>
       </View>
     );
   }
@@ -797,7 +807,9 @@ export default function LiveChartScreen() {
       contentContainerStyle={styles.content}
     >
       {/* Symbol */}
-      <Text style={styles.symbol}>BTC / USDT</Text>
+     <Text style={styles.symbol}>
+  {symbol.replace('USDT', '')} / USDT
+</Text>
 
       {/* Live price */}
       <Text style={styles.price}>
@@ -834,7 +846,9 @@ export default function LiveChartScreen() {
       </View>
 
       {/* Chart heading */}
-      <Text style={styles.chartTitle}>BTC/USDT Candlestick Chart</Text>
+      <Text style={styles.chartTitle}>
+  {symbol} Candlestick Chart
+</Text>
 
       {/* Candlestick chart with pinch zoom, Y-axis, X-axis timestamps, and tap selection */}
       <CandlestickChart data={chartData} interval={interval} />

@@ -40,7 +40,7 @@ import SetPasswordScreen from '../../app/SetPassword';
 import SuccessScreen from '../../app/SuccessScreen';
 import InstaFeedScreen from '../../app/InstaFeedScreen';
 import LiveChartScreen from '../../app/LiveChart';
-
+import CryptoListScreen from '../../app/CryptoListScreen';
 
 const Stack = createNativeStackNavigator();
 const Drawer = createDrawerNavigator();
@@ -793,6 +793,20 @@ function HomeDrawer() {
             headerTintColor: 'white',
           }}
         />
+
+
+        <Stack.Screen
+      name="CryptoList"
+      component={CryptoListScreen}
+      options={{
+        headerShown:true,
+        headerTitle:'Cryptocurrency Market',
+        headerStyle:{
+          backgroundColor:'#1A1B41', 
+        },
+       headerTintColor: 'white',
+      }}
+      />
 
         <Stack.Screen
         name="LiveChart"

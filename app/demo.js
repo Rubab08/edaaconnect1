@@ -286,7 +286,7 @@ const Demo = ({ navigation }) => {
 
         <Pressable
           accessibilityRole="button"
-          onPress={() => navigation.navigate('LiveChart')}
+          onPress={() => navigation.navigate('CryptoList')}
           style={{
             alignSelf: 'center',
             flexDirection: 'row',
