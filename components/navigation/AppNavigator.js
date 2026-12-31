@@ -91,6 +91,13 @@ function CustomDrawerContent(props) {
       target: 'Demo',
       icon: 'layers-outline',
     },
+
+    {
+    label: ('Crypto Market'),
+    target:'CryptoList',
+    icon: 'analytics-outline',
+
+    },
     {
       label: t('navTestScreen'),
       target: 'TestScreen',
@@ -633,6 +640,12 @@ function HomeDrawer() {
         <Drawer.Screen
           name="Demo"
           component={DemoScreen}
+        />
+
+        {/*Live Chart*/}
+        <Drawer.Screen
+        name="Cryptocurrency Market"
+        component={CryptoListScreen}
         />
 
 

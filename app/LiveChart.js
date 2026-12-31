@@ -48,8 +48,8 @@ function CandlestickChart({ data, interval }) {
   const [zoom, setZoom] = useState(1);
   const [isPinching, setIsPinching] = useState(false);
   const [selectedIndex, setSelectedIndex] = useState(null);
-
   const scrollRef = useRef(null);
+  const hasScrolledToEndRef = useRef(false);
   const baseZoomRef = useRef(1); // zoom when pinch started
   const currentZoomRef = useRef(1); // latest zoom value (avoids stale closures)
   const startOffsetRef = useRef(0); // scroll position when pinch started
@@ -74,17 +74,43 @@ function CandlestickChart({ data, interval }) {
   );
 
   // Sync scrollTo AFTER React updates the SVG width & candle positions
-  useLayoutEffect(() => {
-    if (pendingScrollXRef.current !== null) {
-      const targetX = pendingScrollXRef.current;
-      pendingScrollXRef.current = null;
-      scrollRef.current?.scrollTo({
-        x: targetX,
-        animated: false,
-      });
-      scrollOffsetRef.current = targetX;
-    }
-  }, [zoom, chartWidth]);
+ useLayoutEffect(() => {
+
+  // First time chart opens: scroll to the latest candle
+  if (!hasScrolledToEndRef.current && data.length > 0) {
+
+    const maxOffset = Math.max(
+      0,
+      chartWidth - chartViewportWidth
+    );
+
+    scrollRef.current?.scrollTo({
+      x: maxOffset,
+      animated: false,
+    });
+
+    scrollOffsetRef.current = maxOffset;
+
+    hasScrolledToEndRef.current = true;
+
+    return;
+  }
+
+  // Existing pinch zoom scroll functionality
+  if (pendingScrollXRef.current !== null) {
+
+    const targetX = pendingScrollXRef.current;
+    pendingScrollXRef.current = null;
+
+    scrollRef.current?.scrollTo({
+      x: targetX,
+      animated: false,
+    });
+
+    scrollOffsetRef.current = targetX;
+  }
+
+}, [zoom, chartWidth, data.length]);
 
   // Find highest & lowest price
   const highestPrice = Math.max(...data.map(item => Number(item.high)));

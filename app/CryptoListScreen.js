@@ -74,7 +74,7 @@ export default function CryptoListScreen({ navigation }) {
     <View style={styles.container}>
 
       <Text style={styles.heading}>
-        Cryptocurrency Markets
+        Cryptocurrency 
       </Text>
 
       <FlatList
